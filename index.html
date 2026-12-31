@@ -5,243 +5,649 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>حاسبة QSB الشاملة</title>
 <style>
-:root{--primary:#1e3a5f;--accent:#2e7d32;--bg:#f4f6f9;--card:#fff;--border:#d0d7de}
+:root{--primary:#1e3a5f;--accent:#2e7d32;--bg:#f4f6f9;--card:#fff;--border:#cfd8e3}
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:#1a1a1a;direction:rtl}
-header{background:var(--primary);color:#fff;padding:14px;text-align:center;font-size:19px;font-weight:bold}
-.container{padding:12px;max-width:900px;margin:0 auto}
+header{background:var(--primary);color:#fff;padding:14px;text-align:center;font-size:18px;font-weight:bold}
+.container{padding:12px;max-width:960px;margin:0 auto}
 .topics{display:grid;gap:10px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;cursor:pointer}
 .card:hover{background:#eef4fb}
 .card h3{margin:0 0 4px;font-size:16px}
 .card p{margin:0;font-size:12px;color:#666}
 .card.dis{opacity:.55;cursor:default}
-.back{background:none;border:none;color:var(--primary);font-size:16px;padding:8px 0;cursor:pointer}
+.back{background:none;border:none;color:var(--primary);font-size:16px;padding:8px 0;cursor:pointer;font-weight:bold}
 .screen{display:none}
 .screen.on{display:block}
-.grid{display:grid;gap:4px;margin:10px 0}
-.grid input{width:100%;padding:8px 4px;text-align:center;border:1px solid var(--border);border-radius:6px;font-size:14px;min-width:0}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:#fff;padding:10px;border-radius:10px;border:1px solid var(--border);margin-bottom:10px}
+.controls input[type=number]{width:60px;padding:6px;border:1px solid var(--border);border-radius:6px;text-align:center;font-size:15px}
+.grid-wrap{overflow-x:auto;margin:10px 0}
+.grid{display:grid;gap:5px;min-width:max-content}
+.grid input{width:66px;padding:7px 4px;text-align:center;border:1px solid var(--border);border-radius:6px;font-size:14px}
+.grid .lbl{display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:13px;color:var(--primary)}
 .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-button.p{background:var(--accent);color:#fff;border:none;padding:10px 14px;border-radius:8px;font-size:14px;cursor:pointer}
+button.p{background:var(--accent);color:#fff;border:none;padding:10px 14px;border-radius:8px;font-size:14px;cursor:pointer;font-weight:bold}
 button.s{background:var(--primary);color:#fff;border:none;padding:10px 14px;border-radius:8px;font-size:14px;cursor:pointer}
-table{width:100%;border-collapse:collapse;margin:10px 0;background:#fff;font-size:13px}
+button.o{background:#fff;color:var(--primary);border:1px solid var(--primary);padding:9px 13px;border-radius:8px;font-size:14px;cursor:pointer}
+table{width:100%;border-collapse:collapse;margin:8px 0;background:#fff;font-size:13px}
 th,td{border:1px solid var(--border);padding:6px 4px;text-align:center}
 th{background:#e8eef5}
-td.alloc{background:#d4edda}
-.cost{font-size:11px;color:#777}
-.steps{background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px;max-height:280px;overflow:auto;font-size:13px}
-.steps p{margin:4px 0}
-.summary{background:#e8f5e9;border:1px solid #a5d6a7;border-radius:8px;padding:12px;margin:10px 0}
+td.alloc{background:#d4edda;font-weight:bold}
+td.eps{background:#fff3cd;font-weight:bold}
+.cost{font-size:10px;color:#666;display:block}
+.summary{background:#e8f5e9;border:1px solid #a5d6a7;border-radius:10px;padding:12px;margin:10px 0}
 .summary.deg{background:#fff3e0;border-color:#ffcc80}
+.summary.best{background:#d1e7dd;border:2px solid #198754}
+.method-box{background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px;margin:16px 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.method-title{background:var(--primary);color:#fff;padding:8px 12px;border-radius:8px;font-size:16px;font-weight:bold;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.step-card{border:1px solid var(--border);border-radius:8px;padding:10px;margin:8px 0;background:#fafbfd}
+.step-head{font-weight:bold;color:var(--primary);font-size:14px;margin-bottom:4px}
+.step-desc{font-size:13px;color:#333;line-height:1.5;margin-bottom:6px}
+.mini-table{font-size:11px;margin-top:6px}
+.mini-table th,.mini-table td{padding:3px 4px}
+.mini-table td.hl{background:#d4edda;font-weight:bold}
+.mini-table td.eps{background:#fff3cd}
+.comparison-table{width:100%;border-collapse:collapse;margin:10px 0}
+.comparison-table th{background:var(--primary);color:#fff}
+.comparison-table tr.win td{background:#d1e7dd;font-weight:bold}
+
+/* Print Area */
+#printArea{display:none}
 @media print{
-  body{background:#fff}
-  header,.back,.btn-row,.no-print{display:none!important}
-  .container{max-width:100%;padding:0}
-  .screen{display:block!important}
+  body{background:#fff;font-size:12px}
+  header,.container{display:none !important}
+  #printArea{display:block !important}
+  .page-break{page-break-after:always;break-after:page}
+  .method-box{box-shadow:none;border:1px solid #999;page-break-inside:auto}
+  .step-card{page-break-inside:avoid;break-inside:avoid}
   table{font-size:11px}
 }
 </style>
 </head>
 <body>
-<header class="no-print">حاسبة QSB الشاملة</header>
+<header>حاسبة QSB الشاملة — نماذج النقل</header>
 <div class="container">
 
-<!-- Home -->
-<div id="home" class="screen on">
-  <div class="topics">
-    <div class="card" onclick="open_('transport')"><h3>🚚 نماذج النقل</h3><p>الشمالي الغربي • أقل تكلفة • فوغل (VAM)</p></div>
-    <div class="card dis"><h3>👷 التخصيص (Hungarian)</h3><p>قريباً</p></div>
-    <div class="card dis"><h3>🕸️ CPM / PERT</h3><p>قريباً</p></div>
-    <div class="card dis"><h3>📈 البرمجة الخطية</h3><p>قريباً</p></div>
-    <div class="card dis"><h3>🎲 تحليل القرار</h3><p>قريباً</p></div>
-    <div class="card dis"><h3>📦 المخزون (EOQ)</h3><p>قريباً</p></div>
-    <div class="card dis"><h3>⏳ نظرية الانتظار</h3><p>قريباً</p></div>
-    <div class="card dis"><h3>♟️ نظرية الألعاب</h3><p>قريباً</p></div>
-    <div class="card dis"><h3>📊 التنبؤ</h3><p>قريباً</p></div>
-    <div class="card dis"><h3>⚖️ تحليل التعادل</h3><p>قريباً</p></div>
-    <div class="card dis"><h3>🎯 المحاكاة</h3><p>قريباً</p></div>
+  <!-- Home -->
+  <div id="home" class="screen on">
+    <div class="topics">
+      <div class="card" onclick="open_('transport')"><h3>🚚 نماذج النقل (Transportation)</h3><p>الركن الشمالي الغربي • أقل تكلفة • فوغل VAM — بجميع الطرق مع الخطوات</p></div>
+      <div class="card dis"><h3>👷 التخصيص (Hungarian)</h3><p>قريباً</p></div>
+      <div class="card dis"><h3>🕸️ CPM / PERT</h3><p>قريباً</p></div>
+      <div class="card dis"><h3>📈 البرمجة الخطية</h3><p>قريباً</p></div>
+      <div class="card dis"><h3>🎲 تحليل القرار</h3><p>قريباً</p></div>
+      <div class="card dis"><h3>📦 المخزون (EOQ)</h3><p>قريباً</p></div>
+      <div class="card dis"><h3>⏳ نظرية الانتظار</h3><p>قريباً</p></div>
+      <div class="card dis"><h3>♟️ نظرية الألعاب</h3><p>قريباً</p></div>
+      <div class="card dis"><h3>📊 التنبؤ</h3><p>قريباً</p></div>
+      <div class="card dis"><h3>⚖️ تحليل التعادل</h3><p>قريباً</p></div>
+      <div class="card dis"><h3>🎯 المحاكاة</h3><p>قريباً</p></div>
+    </div>
+  </div>
+
+  <!-- Transportation -->
+  <div id="transport" class="screen">
+    <button class="back" onclick="open_('home')">← رجوع للقائمة الرئيسية</button>
+    <h2>نماذج النقل</h2>
+
+    <div class="controls">
+      <label>عدد المصادر (الصفوف): <input type="number" id="R" value="3" min="2" max="10" oninput="onDimChange()"></label>
+      <label>عدد الوجهات (الأعمدة): <input type="number" id="C" value="4" min="2" max="10" oninput="onDimChange()"></label>
+      <button class="s" onclick="loadEx()">تحميل المثال</button>
+    </div>
+
+    <h3>مصفوفة التكاليف والعرض والطلب</h3>
+    <div class="grid-wrap"><div id="grid" class="grid"></div></div>
+
+    <div class="btn-row">
+      <button class="p" onclick="solveAll()">🚀 حل بجميع الطرق (مقارنة)</button>
+      <button class="o" onclick="solveSingle('nw')">الركن الشمالي الغربي</button>
+      <button class="o" onclick="solveSingle('lc')">أقل تكلفة</button>
+      <button class="o" onclick="solveSingle('vam')">فوغل (VAM)</button>
+    </div>
+
+    <div id="result"></div>
+
+    <div id="pdfRow" class="btn-row" style="display:none">
+      <button class="p" onclick="exportPDF()">📄 تصدير / طباعة PDF (السؤال ثم الحل)</button>
+    </div>
   </div>
 </div>
 
-<!-- Transportation -->
-<div id="transport" class="screen">
-  <button class="back no-print" onclick="open_('home')">← رجوع</button>
-  <h2>نماذج النقل</h2>
-  <div class="no-print">
-    <label>الصفوف: <input type="number" id="R" value="3" min="2" max="10" style="width:55px" onchange="buildGrid()"></label>
-    <label style="margin-right:10px">الأعمدة: <input type="number" id="C" value="4" min="2" max="10" style="width:55px" onchange="buildGrid()"></label>
-    <div class="btn-row"><button class="s" onclick="loadEx()">تحميل المثال</button></div>
-  </div>
-  <h3>مصفوفة التكاليف</h3>
-  <div id="grid" class="grid"></div>
-  <div class="btn-row no-print">
-    <button class="p" onclick="solve_('nw')">الشمالي الغربي</button>
-    <button class="p" onclick="solve_('lc')">أقل تكلفة</button>
-    <button class="p" onclick="solve_('vam')">فوغل (VAM)</button>
-  </div>
-  <div id="result"></div>
-  <div id="pdfRow" class="btn-row no-print" style="display:none">
-    <button class="s" onclick="window.print()">📄 تصدير PDF</button>
-  </div>
-</div>
-</div>
+<!-- Dedicated Print Area -->
+<div id="printArea"></div>
 
 <script>
+const METHODS = {
+  nw: 'طريقة الركن الشمالي الغربي (Northwest-Corner)',
+  lc: 'طريقة أقل تكلفة (Least-Cost)',
+  vam: 'طريقة فوغل التقريبية (VAM)'
+};
+
 function open_(id){
   document.querySelectorAll('.screen').forEach(e=>e.classList.remove('on'));
   document.getElementById(id).classList.add('on');
   window.scrollTo(0,0);
 }
-function buildGrid(){
-  const R=+document.getElementById('R').value||3;
-  const C=+document.getElementById('C').value||4;
-  const g=document.getElementById('grid');
-  let h=`<div style="display:grid;grid-template-columns:50px repeat(${C},1fr) 70px;gap:4px">`;
-  h+='<div></div>';
-  for(let j=0;j<C;j++) h+=`<div style="text-align:center;font-weight:bold">D${j+1}</div>`;
-  h+='<div style="text-align:center;font-weight:bold">العرض</div>';
-  for(let i=0;i<R;i++){
-    h+=`<div style="text-align:center;font-weight:bold">F${i+1}</div>`;
-    for(let j=0;j<C;j++) h+=`<input type="number" class="cc" data-i="${i}" data-j="${j}" value="0">`;
-    h+=`<input type="number" class="ss" data-i="${i}" value="0">`;
+
+let lastSaved = { costs:null, sup:null, dem:null, R:3, C:4 };
+
+function readCurrentGrid(){
+  const R = +document.getElementById('R').value || 3;
+  const C = +document.getElementById('C').value || 4;
+  const costs=[], sup=[], dem=[];
+  const cEls = document.querySelectorAll('.cc');
+  const sEls = document.querySelectorAll('.ss');
+  const dEls = document.querySelectorAll('.dd');
+  if(cEls.length === R*C && sEls.length === R && dEls.length === C){
+    for(let i=0;i<R;i++){
+      costs.push([]);
+      for(let j=0;j<C;j++){
+        const el = document.querySelector(`.cc[data-i="${i}"][data-j="${j}"]`);
+        costs[i].push(el ? +el.value || 0 : 0);
+      }
+      const se = document.querySelector(`.ss[data-i="${i}"]`);
+      sup.push(se ? +se.value || 0 : 0);
+    }
+    for(let j=0;j<C;j++){
+      const de = document.querySelector(`.dd[data-j="${j}"]`);
+      dem.push(de ? +de.value || 0 : 0);
+    }
+    lastSaved = { costs, sup, dem, R, C };
   }
-  h+='<div style="text-align:center;font-weight:bold">الطلب</div>';
-  for(let j=0;j<C;j++) h+=`<input type="number" class="dd" data-j="${j}" value="0">`;
-  h+='<div></div></div>';
-  g.innerHTML=h;
 }
+
+function onDimChange(){
+  readCurrentGrid();
+  const Rraw = +document.getElementById('R').value;
+  const Craw = +document.getElementById('C').value;
+  if(!Rraw || Rraw < 2 || Rraw > 10 || !Craw || Craw < 2 || Craw > 10) return;
+  buildGrid(true);
+}
+
+function buildGrid(useSaved=false){
+  const R = Math.max(2, Math.min(10, +document.getElementById('R').value || 3));
+  const C = Math.max(2, Math.min(10, +document.getElementById('C').value || 4));
+  const g = document.getElementById('grid');
+
+  let oldCosts = lastSaved.costs;
+  let oldSup = lastSaved.sup;
+  let oldDem = lastSaved.dem;
+
+  let html = `<div style="display:grid;grid-template-columns:56px repeat(${C}, 66px) 72px;gap:5px;align-items:center">`;
+  html += `<div class="lbl"></div>`;
+  for(let j=0;j<C;j++) html += `<div class="lbl">D${j+1}</div>`;
+  html += `<div class="lbl">العرض</div>`;
+
+  for(let i=0;i<R;i++){
+    html += `<div class="lbl">F${i+1}</div>`;
+    for(let j=0;j<C;j++){
+      const val = (useSaved && oldCosts && oldCosts[i] && oldCosts[i][j] !== undefined) ? oldCosts[i][j] : 0;
+      html += `<input type="number" class="cc" data-i="${i}" data-j="${j}" value="${val}" oninput="readCurrentGrid()">`;
+    }
+    const sVal = (useSaved && oldSup && oldSup[i] !== undefined) ? oldSup[i] : 0;
+    html += `<input type="number" class="ss" data-i="${i}" value="${sVal}" oninput="readCurrentGrid()">`;
+  }
+
+  html += `<div class="lbl">الطلب</div>`;
+  for(let j=0;j<C;j++){
+    const dVal = (useSaved && oldDem && oldDem[j] !== undefined) ? oldDem[j] : 0;
+    html += `<input type="number" class="dd" data-j="${j}" value="${dVal}" oninput="readCurrentGrid()">`;
+  }
+  html += `<div class="lbl"></div></div>`;
+  g.innerHTML = html;
+}
+
 function loadEx(){
-  document.getElementById('R').value=3;
-  document.getElementById('C').value=4;
-  buildGrid();
-  const costs=[[9,11,6,14],[8,5,12,7],[10,15,4,9]];
-  const sup=[400,600,500], dem=[350,450,300,400];
-  document.querySelectorAll('.cc').forEach(x=>x.value=costs[+x.dataset.i][+x.dataset.j]);
-  document.querySelectorAll('.ss').forEach(x=>x.value=sup[+x.dataset.i]);
-  document.querySelectorAll('.dd').forEach(x=>x.value=dem[+x.dataset.j]);
+  document.getElementById('R').value = 3;
+  document.getElementById('C').value = 4;
+  const costs = [[9,11,6,14],[8,5,12,7],[10,15,4,9]];
+  const sup = [400,600,500];
+  const dem = [350,450,300,400];
+  lastSaved = { costs, sup, dem, R:3, C:4 };
+  buildGrid(true);
+  document.getElementById('result').innerHTML = '';
+  document.getElementById('pdfRow').style.display = 'none';
 }
-function readIn(){
-  const R=+document.getElementById('R').value;
-  const C=+document.getElementById('C').value;
-  const costs=[],sup=[],dem=[];
+
+function getData(){
+  readCurrentGrid();
+  const R = +document.getElementById('R').value;
+  const C = +document.getElementById('C').value;
+  const costs = [], sup = [], dem = [];
   for(let i=0;i<R;i++){
     costs.push([]);
     for(let j=0;j<C;j++){
-      const v=+document.querySelector(`.cc[data-i="${i}"][data-j="${j}"]`).value;
-      costs[i].push(isNaN(v)?0:v);
+      costs[i].push(+document.querySelector(`.cc[data-i="${i}"][data-j="${j}"]`).value || 0);
     }
-    sup.push(+document.querySelector(`.ss[data-i="${i}"]`).value||0);
+    sup.push(+document.querySelector(`.ss[data-i="${i}"]`).value || 0);
   }
-  for(let j=0;j<C;j++) dem.push(+document.querySelector(`.dd[data-j="${j}"]`).value||0);
-  return {costs,sup,dem};
+  for(let j=0;j<C;j++) dem.push(+document.querySelector(`.dd[data-j="${j}"]`).value || 0);
+  return { costs, sup, dem, R, C };
 }
-function totalCost(a,c){
-  let t=0;
-  for(let i=0;i<a.length;i++)for(let j=0;j<a[0].length;j++) if(a[i][j]!=null) t+=a[i][j]*c[i][j];
+
+function cloneMat(m){ return m.map(r => r ? [...r] : null); }
+function totalCost(a, c){
+  let t = 0;
+  for(let i=0;i<a.length;i++)
+    for(let j=0;j<a[0].length;j++)
+      if(a[i][j] != null) t += a[i][j] * c[i][j];
   return t;
 }
-function nw(c,s,d){
-  const R=c.length,C=c[0].length;
-  const a=Array.from({length:R},()=>Array(C).fill(null));
-  const ss=[...s],dd=[...d]; const steps=[]; let i=0,j=0,occ=0;
-  while(i<R&&j<C){
-    const q=Math.min(ss[i],dd[j]);
-    if(q>0){a[i][j]=q;occ++;steps.push(`(F${i+1}, D${j+1}): ${q}`);}
-    ss[i]-=q;dd[j]-=q;
-    if(ss[i]===0&&dd[j]===0) j++;
-    else if(ss[i]===0) i++;
-    else if(dd[j]===0) j++;
+
+/* ================= 1) Northwest Corner ================= */
+function solveNW(costs, sup, dem){
+  const R = costs.length, C = costs[0].length;
+  const alloc = Array.from({length:R}, () => Array(C).fill(null));
+  const ss = [...sup], dd = [...dem];
+  const steps = [];
+  let i = 0, j = 0, occ = 0;
+
+  while(i < R && j < C){
+    const s = ss[i], d = dd[j], cost = costs[i][j];
+    const qty = Math.min(s, d);
+    if(qty > 0 || (s === 0 && d === 0)){
+      alloc[i][j] = qty;
+      occ++;
+      const snap = cloneMat(alloc);
+      let desc = `الخلية الحالية (F${i+1}, D${j+1}) بتكلفة ${cost}. العرض المتبقي = ${s}، الطلب المتبقي = ${d}. نخصص أصغر القيمتين = ${qty}.`;
+      if(s === 0 && d === 0 && !(i === R-1 && j === C-1)){
+        desc += ` استُنفد العرض والطلب معاً (حالة تدهور محتملة). نتحرك لليمين/الأسفل ونسجل خلية مشغولة.`;
+      } else if(ss[i] - qty === 0 && dd[j] - qty > 0){
+        desc += ` استُنفد عرض F${i+1}، ننتقل للأسفل.`;
+      } else if(dd[j] - qty === 0 && ss[i] - qty > 0){
+        desc += ` استُنفد طلب D${j+1}، ننتقل لليمين.`;
+      }
+      ss[i] -= qty; dd[j] -= qty;
+      if(ss[i] === 0 && dd[j] === 0){
+        steps.push({ title:`المرحلة ${steps.length+1}: تخصيص في (F${i+1}, D${j+1})`, desc, snap });
+        j++; if(j >= C && i < R-1){ i++; j = 0; } // safety
+        if(i < R && j < C && alloc[i][j] == null){
+          // if moved right beyond C or normal
+        }
+      } else if(ss[i] === 0){
+        steps.push({ title:`المرحلة ${steps.length+1}: تخصيص في (F${i+1}, D${j+1})`, desc, snap });
+        i++;
+      } else {
+        steps.push({ title:`المرحلة ${steps.length+1}: تخصيص في (F${i+1}, D${j+1})`, desc, snap });
+        j++;
+      }
+    } else {
+      if(ss[i] === 0) i++; else j++;
+    }
   }
-  return {a,occ,steps,total:totalCost(a,c)};
-}
-function lc(c,s,d){
-  const R=c.length,C=c[0].length;
-  const a=Array.from({length:R},()=>Array(C).fill(null));
-  const ss=[...s],dd=[...d]; const steps=[]; let occ=0;
-  const cells=[];
-  for(let i=0;i<R;i++)for(let j=0;j<C;j++) cells.push([i,j,c[i][j]]);
-  cells.sort((x,y)=>x[2]-y[2]);
-  for(const [i,j,cost] of cells){
-    if(ss[i]<=0||dd[j]<=0) continue;
-    const q=Math.min(ss[i],dd[j]);
-    a[i][j]=q;occ++;
-    steps.push(`(F${i+1}, D${j+1}) تكلفة ${cost}: ${q}`);
-    ss[i]-=q;dd[j]-=q;
+
+  // تحقق من التدهور (إضافة ε إذا لزم)
+  const req = R + C - 1;
+  if(occ < req){
+    let best = { i:-1, j:-1, cost: Infinity };
+    for(let r=0;r<R;r++) for(let c=0;c<C;c++){
+      if(alloc[r][c] == null && costs[r][c] < best.cost){
+        best = { i:r, j:c, cost:costs[r][c] };
+      }
+    }
+    if(best.i !== -1){
+      alloc[best.i][best.j] = 0;
+      occ++;
+      steps.push({
+        title: `معالجة التدهور: إضافة كمية وهمية ε=0`,
+        desc: `عدد الخلايا المشغولة (${occ-1}) أقل من المطلوب (m+n-1=${req}). نضيف ε=0 في أقل خلية غير مستخدمة وهي (F${best.i+1}, D${best.j+1}) بتكلفة ${best.cost}.`,
+        snap: cloneMat(alloc),
+        isEps: { i:best.i, j:best.j }
+      });
+    }
   }
-  return {a,occ,steps,total:totalCost(a,c)};
+
+  return { alloc, occ, steps, total: totalCost(alloc, costs) };
 }
-function vam(c,s,d){
-  const R=c.length,C=c[0].length;
-  const a=Array.from({length:R},()=>Array(C).fill(null));
-  const ss=[...s],dd=[...d]; const steps=[]; let occ=0,it=0;
-  while(ss.some(x=>x>0)&&dd.some(x=>x>0)&&it++<100){
-    const rp=Array(R).fill(-1);
+
+/* ================= 2) Least-Cost ================= */
+function solveLC(costs, sup, dem){
+  const R = costs.length, C = costs[0].length;
+  const alloc = Array.from({length:R}, () => Array(C).fill(null));
+  const ss = [...sup], dd = [...dem];
+  const steps = [];
+  let occ = 0;
+
+  const cells = [];
+  for(let i=0;i<R;i++) for(let j=0;j<C;j++) cells.push({ i, j, cost: costs[i][j] });
+  cells.sort((a,b) => a.cost - b.cost || a.i - b.i || a.j - b.j);
+
+  for(const cell of cells){
+    if(ss[cell.i] <= 0 || dd[cell.j] <= 0) continue;
+    const s = ss[cell.i], d = dd[cell.j];
+    const qty = Math.min(s, d);
+    alloc[cell.i][cell.j] = qty;
+    occ++;
+    ss[cell.i] -= qty; dd[cell.j] -= qty;
+
+    let desc = `أقل تكلفة متاحة حالياً هي (F${cell.i+1}, D${cell.j+1}) بتكلفة ${cell.cost}. العرض المتبقي = ${s}، الطلب المتبقي = ${d} → نخصص ${qty}.`;
+    if(ss[cell.i] === 0) desc += ` استُنفد عرض F${cell.i+1}.`;
+    if(dd[cell.j] === 0) desc += ` استُنفد طلب D${cell.j+1}.`;
+    steps.push({
+      title: `المرحلة ${steps.length+1}: أقل تكلفة (F${cell.i+1}, D${cell.j+1}) = ${cell.cost}`,
+      desc,
+      snap: cloneMat(alloc)
+    });
+  }
+
+  const req = R + C - 1;
+  if(occ < req){
+    let best = { i:-1, j:-1, cost: Infinity };
+    for(let r=0;r<R;r++) for(let c=0;c<C;c++){
+      if(alloc[r][c] == null && costs[r][c] < best.cost){
+        best = { i:r, j:c, cost:costs[r][c] };
+      }
+    }
+    if(best.i !== -1){
+      alloc[best.i][best.j] = 0;
+      occ++;
+      steps.push({
+        title: `معالجة التدهور: إضافة كمية وهمية ε=0`,
+        desc: `عدد الخلايا المشغولة (${occ-1}) أقل من المطلوب (${req}). نضيف ε=0 في أقل خلية غير مستخدمة (F${best.i+1}, D${best.j+1}) بتكلفة ${best.cost}.`,
+        snap: cloneMat(alloc),
+        isEps: { i:best.i, j:best.j }
+      });
+    }
+  }
+
+  return { alloc, occ, steps, total: totalCost(alloc, costs) };
+}
+
+/* ================= 3) VAM ================= */
+function solveVAM(costs, sup, dem){
+  const R = costs.length, C = costs[0].length;
+  const alloc = Array.from({length:R}, () => Array(C).fill(null));
+  const ss = [...sup], dd = [...dem];
+  const steps = [];
+  let occ = 0, guard = 0;
+
+  while(ss.some(x => x > 0) && dd.some(x => x > 0) && guard++ < 200){
+    const rowPen = Array(R).fill(-1);
     for(let i=0;i<R;i++){
-      if(ss[i]<=0) continue;
-      const v=[]; for(let j=0;j<C;j++) if(dd[j]>0) v.push(c[i][j]);
-      v.sort((x,y)=>x-y);
-      rp[i]=v.length>=2?v[1]-v[0]:v[0];
+      if(ss[i] <= 0) continue;
+      const v = [];
+      for(let j=0;j<C;j++) if(dd[j] > 0) v.push(costs[i][j]);
+      if(!v.length) continue;
+      v.sort((a,b) => a - b);
+      rowPen[i] = v.length >= 2 ? v[1] - v[0] : v[0];
     }
-    const cp=Array(C).fill(-1);
+
+    const colPen = Array(C).fill(-1);
     for(let j=0;j<C;j++){
-      if(dd[j]<=0) continue;
-      const v=[]; for(let i=0;i<R;i++) if(ss[i]>0) v.push(c[i][j]);
-      v.sort((x,y)=>x-y);
-      cp[j]=v.length>=2?v[1]-v[0]:v[0];
+      if(dd[j] <= 0) continue;
+      const v = [];
+      for(let i=0;i<R;i++) if(ss[i] > 0) v.push(costs[i][j]);
+      if(!v.length) continue;
+      v.sort((a,b) => a - b);
+      colPen[j] = v.length >= 2 ? v[1] - v[0] : v[0];
     }
-    let bp=-1,isRow=true,idx=-1;
-    for(let i=0;i<R;i++) if(rp[i]>bp){bp=rp[i];isRow=true;idx=i;}
-    for(let j=0;j<C;j++) if(cp[j]>bp){bp=cp[j];isRow=false;idx=j;}
-    let i=0,j=0,mc=Infinity;
-    if(isRow){i=idx; for(let cc=0;cc<C;cc++) if(dd[cc]>0&&c[i][cc]<mc){mc=c[i][cc];j=cc;}}
-    else {j=idx; for(let rr=0;rr<R;rr++) if(ss[rr]>0&&c[rr][j]<mc){mc=c[rr][j];i=rr;}}
-    const q=Math.min(ss[i],dd[j]);
-    if(q<=0) break;
-    a[i][j]=q;occ++;
-    steps.push(`جزاء=${bp} → (F${i+1}, D${j+1}) تكلفة ${mc}: ${q}`);
-    ss[i]-=q;dd[j]-=q;
+
+    let bestPen = -1, isRow = true, idx = -1;
+    for(let i=0;i<R;i++) if(rowPen[i] > bestPen){ bestPen = rowPen[i]; isRow = true; idx = i; }
+    for(let j=0;j<C;j++) if(colPen[j] > bestPen){ bestPen = colPen[j]; isRow = false; idx = j; }
+
+    if(bestPen < 0) break;
+
+    let i = -1, j = -1, minCost = Infinity;
+    if(isRow){
+      i = idx;
+      for(let c=0;c<C;c++) if(dd[c] > 0 && costs[i][c] < minCost){ minCost = costs[i][c]; j = c; }
+    } else {
+      j = idx;
+      for(let r=0;r<R;r++) if(ss[r] > 0 && costs[r][j] < minCost){ minCost = costs[r][j]; i = r; }
+    }
+    if(i === -1 || j === -1) break;
+
+    const s = ss[i], d = dd[j];
+    const qty = Math.min(s, d);
+    if(qty <= 0) break;
+
+    alloc[i][j] = qty;
+    occ++;
+    ss[i] -= qty; dd[j] -= qty;
+
+    const rpStr = rowPen.map((v,k) => ss[k] > 0 ? `${v}` : '-').join(' , ');
+    const cpStr = colPen.map((v,k) => dd[k] > 0 ? `${v}` : '-').join(' , ');
+
+    let desc = `جزاءات الصفوف [${rpStr}] | جزاءات الأعمدة [${cpStr}]. أكبر جزاء = ${bestPen} في ${isRow ? 'الصف F'+(i+1) : 'العمود D'+(j+1)}. أقل تكلفة فيه هي (F${i+1}, D${j+1}) = ${minCost}. نخصص ${qty}.`;
+    if(ss[i] === 0) desc += ` استُنفد عرض F${i+1}.`;
+    if(dd[j] === 0) desc += ` استُنفد طلب D${j+1}.`;
+
+    steps.push({
+      title: `المرحلة ${steps.length+1}: فوغل — أكبر جزاء ${bestPen} → (F${i+1}, D${j+1})`,
+      desc,
+      snap: cloneMat(alloc)
+    });
   }
-  return {a,occ,steps,total:totalCost(a,c)};
+
+  const req = R + C - 1;
+  if(occ < req){
+    let best = { i:-1, j:-1, cost: Infinity };
+    for(let r=0;r<R;r++) for(let c=0;c<C;c++){
+      if(alloc[r][c] == null && costs[r][c] < best.cost){
+        best = { i:r, j:c, cost:costs[r][c] };
+      }
+    }
+    if(best.i !== -1){
+      alloc[best.i][best.j] = 0;
+      occ++;
+      steps.push({
+        title: `معالجة التدهور: إضافة كمية وهمية ε=0`,
+        desc: `عدد الخلايا المشغولة (${occ-1}) أقل من المطلوب (${req}). نضيف ε=0 في أقل خلية غير مستخدمة (F${best.i+1}, D${best.j+1}) بتكلفة ${best.cost}.`,
+        snap: cloneMat(alloc),
+        isEps: { i:best.i, j:best.j }
+      });
+    }
+  }
+
+  return { alloc, occ, steps, total: totalCost(alloc, costs) };
 }
-function solve_(m){
-  const {costs,sup,dem}=readIn();
-  const R=costs.length,C=costs[0].length;
-  const ss=sup.reduce((x,y)=>x+y,0), dd=dem.reduce((x,y)=>x+y,0);
-  if(Math.abs(ss-dd)>0.01){
-    document.getElementById('result').innerHTML=
-      `<div class="summary deg">⚠️ غير متوازنة: العرض ${ss} ≠ الطلب ${dd}</div>`;
-    document.getElementById('pdfRow').style.display='none';
+
+/* ================= Rendering ================= */
+function renderTable(costs, sup, dem, alloc){
+  const R = costs.length, C = costs[0].length;
+  let h = '<table><thead><tr><th>من / إلى</th>';
+  for(let j=0;j<C;j++) h += `<th>D${j+1}</th>`;
+  h += '<th>العرض</th></tr></thead><tbody>';
+  for(let i=0;i<R;i++){
+    h += `<tr><th>F${i+1}</th>`;
+    for(let j=0;j<C;j++){
+      const v = alloc[i][j];
+      const isEps = v === 0;
+      h += `<td class="${v != null ? (isEps ? 'eps' : 'alloc') : ''}">
+              <span class="cost">${costs[i][j]}</span>
+              <b>${v != null ? (v === 0 ? 'ε=0' : v) : '—'}</b>
+            </td>`;
+    }
+    h += `<td>${sup[i]}</td></tr>`;
+  }
+  h += '<tr><th>الطلب</th>';
+  for(let j=0;j<C;j++) h += `<td>${dem[j]}</td>`;
+  h += '<td>—</td></tr></tbody></table>';
+  return h;
+}
+
+function renderMiniTable(costs, alloc, hlCell, epsCell){
+  const R = costs.length, C = costs[0].length;
+  let h = '<table class="mini-table"><thead><tr><th></th>';
+  for(let j=0;j<C;j++) h += `<th>D${j+1}</th>`;
+  h += '</tr></thead><tbody>';
+  for(let i=0;i<R;i++){
+    h += `<tr><th>F${i+1}</th>`;
+    for(let j=0;j<C;j++){
+      const v = alloc[i][j];
+      const isHl = hlCell && hlCell.i === i && hlCell.j === j;
+      const isEps = (epsCell && epsCell.i === i && epsCell.j === j) || v === 0;
+      h += `<td class="${isHl ? 'hl' : (isEps ? 'eps' : '')}">${v != null ? (v === 0 ? 'ε' : v) : ''}</td>`;
+    }
+    h += '</tr>';
+  }
+  h += '</tbody></table>';
+  return h;
+}
+
+function renderMethodResult(key, costs, sup, dem, res, isBest=false){
+  const R = costs.length, C = costs[0].length;
+  const req = R + C - 1;
+  const deg = res.occ < req;
+  let h = `<div class="method-box">`;
+  h += `<div class="method-title"><span>${METHODS[key]}</span><span>${isBest ? '🏆 الأفضل' : ''}</span></div>`;
+  h += renderTable(costs, sup, dem, res.alloc);
+  h += `<div class="summary ${deg ? 'deg' : ''} ${isBest ? 'best' : ''}">
+          <strong>إجمالي التكلفة الدنيا: ${res.total.toFixed(0)}</strong><br>
+          عدد الخلايا المشغولة: ${res.occ} / المطلوب (m+n-1): ${req}<br>
+          ${deg ? '⚠️ الحل متدهور (تمت إضافة ε=0)' : '✅ الحل أساسي ممكن غير متدهور'}
+        </div>`;
+  h += `<h3>خطوات الحل مرحلة بمرحلة:</h3>`;
+  res.steps.forEach((st, idx) => {
+    h += `<div class="step-card">
+            <div class="step-head">${st.title}</div>
+            <div class="step-desc">${st.desc}</div>
+            ${renderMiniTable(costs, st.snap, null, st.isEps)}
+          </div>`;
+  });
+  h += `</div>`;
+  return h;
+}
+
+let lastSolvedData = null;
+
+function solveSingle(key){
+  const data = getData();
+  const totalSup = data.sup.reduce((a,b) => a+b, 0);
+  const totalDem = data.dem.reduce((a,b) => a+b, 0);
+  if(Math.abs(totalSup - totalDem) > 0.001){
+    document.getElementById('result').innerHTML = `<div class="summary deg">⚠️ المشكلة غير متوازنة: مجموع العرض (${totalSup}) ≠ مجموع الطلب (${totalDem}).</div>`;
+    document.getElementById('pdfRow').style.display = 'none';
     return;
   }
-  const r = m==='nw'?nw(costs,sup,dem):m==='lc'?lc(costs,sup,dem):vam(costs,sup,dem);
-  const name = m==='nw'?'الركن الشمالي الغربي':m==='lc'?'أقل تكلفة':'فوغل (VAM)';
-  const req=R+C-1;
-  const deg=r.occ<req;
-  let h=`<h3>الحل: ${name}</h3>`;
-  h+='<table><thead><tr><th></th>';
-  for(let j=0;j<C;j++) h+=`<th>D${j+1}</th>`;
-  h+='<th>العرض</th></tr></thead><tbody>';
-  for(let i=0;i<R;i++){
-    h+=`<tr><th>F${i+1}</th>`;
-    for(let j=0;j<C;j++){
-      const v=r.a[i][j];
-      h+=`<td class="${v!=null?'alloc':''}"><div class="cost">${costs[i][j]}</div><b>${v!=null?v:'—'}</b></td>`;
-    }
-    h+=`<td>${sup[i]}</td></tr>`;
-  }
-  h+='<tr><th>الطلب</th>';
-  for(let j=0;j<C;j++) h+=`<td>${dem[j]}</td>`;
-  h+='<td>—</td></tr></tbody></table>';
-  h+=`<div class="summary ${deg?'deg':''}"><strong>إجمالي التكلفة: ${r.total.toFixed(0)}</strong><br>`;
-  h+=`الخلايا المشغولة: ${r.occ} / المطلوب: ${req}<br>`;
-  h+=deg?'⚠️ الحل متدهور':'✅ الحل غير متدهور';
-  h+='</div><h3>الخطوات:</h3><div class="steps">';
-  r.steps.forEach(x=>h+=`<p>• ${x}</p>`);
-  h+='</div>';
-  document.getElementById('result').innerHTML=h;
-  document.getElementById('pdfRow').style.display='block';
+
+  const res = key === 'nw' ? solveNW(data.costs, data.sup, data.dem)
+            : key === 'lc' ? solveLC(data.costs, data.sup, data.dem)
+            : solveVAM(data.costs, data.sup, data.dem);
+
+  lastSolvedData = { data, results: { [key]: res }, keys: [key] };
+  document.getElementById('result').innerHTML = renderMethodResult(key, data.costs, data.sup, data.dem, res, true);
+  document.getElementById('pdfRow').style.display = 'block';
 }
-buildGrid();
+
+function solveAll(){
+  const data = getData();
+  const totalSup = data.sup.reduce((a,b) => a+b, 0);
+  const totalDem = data.dem.reduce((a,b) => a+b, 0);
+  if(Math.abs(totalSup - totalDem) > 0.001){
+    document.getElementById('result').innerHTML = `<div class="summary deg">⚠️ المشكلة غير متوازنة: مجموع العرض (${totalSup}) ≠ مجموع الطلب (${totalDem}).</div>`;
+    document.getElementById('pdfRow').style.display = 'none';
+    return;
+  }
+
+  const results = {
+    nw: solveNW(data.costs, data.sup, data.dem),
+    lc: solveLC(data.costs, data.sup, data.dem),
+    vam: solveVAM(data.costs, data.sup, data.dem)
+  };
+  const keys = ['nw', 'lc', 'vam'];
+  let minCost = Math.min(results.nw.total, results.lc.total, results.vam.total);
+
+  let h = `<h2>مقارنة الطرق الثلاث</h2>
+  <table class="comparison-table">
+    <thead><tr><th>الطريقة</th><th>إجمالي التكلفة</th><th>عدد الخلايا المشغولة</th><th>الحالة</th></tr></thead>
+    <tbody>`;
+  keys.forEach(k => {
+    const win = results[k].total === minCost;
+    const deg = results[k].occ < data.R + data.C - 1;
+    h += `<tr class="${win ? 'win' : ''}">
+            <td>${METHODS[k]}</td>
+            <td>${results[k].total.toFixed(0)} ${win ? '🏆' : ''}</td>
+            <td>${results[k].occ}</td>
+            <td>${deg ? 'متدهور' : 'غير متدهور'}</td>
+          </tr>`;
+  });
+  h += `</tbody></table>`;
+
+  keys.forEach(k => {
+    h += renderMethodResult(k, data.costs, data.sup, data.dem, results[k], results[k].total === minCost);
+  });
+
+  lastSolvedData = { data, results, keys };
+  document.getElementById('result').innerHTML = h;
+  document.getElementById('pdfRow').style.display = 'block';
+}
+
+/* ================= PDF / Print ================= */
+function exportPDF(){
+  if(!lastSolvedData) return;
+  const { data, results, keys } = lastSolvedData;
+  const { costs, sup, dem, R, C } = data;
+  const totalSup = sup.reduce((a,b)=>a+b,0);
+  const totalDem = dem.reduce((a,b)=>a+b,0);
+
+  // Page 1: Question
+  let printHTML = `
+    <div style="text-align:center;margin-bottom:16px">
+      <h1 style="margin:0;color:#1e3a5f">الأساليب الكمية في إدارة الأعمال (QSB)</h1>
+      <h2 style="margin:6px 0;color:#444">حل مشكلة النقل (Transportation Model)</h2>
+    </div>
+    <h3>أولاً: نص السؤال والمعطيات</h3>
+    <p>أوجد الحل الأساسي الممكن الأولي وإجمالي تكلفة النقل الدنيا لمشكلة النقل المتوازنة التالية:</p>
+    <table>
+      <thead><tr><th>من / إلى</th>${Array.from({length:C},(_,j)=>`<th>D${j+1}</th>`).join('')}<th>العرض</th></tr></thead>
+      <tbody>
+        ${Array.from({length:R},(_,i)=>`<tr><th>F${i+1}</th>${Array.from({length:C},(_,j)=>`<td>${costs[i][j]}</td>`).join('')}<td>${sup[i]}</td></tr>`).join('')}
+        <tr><th>الطلب</th>${dem.map(d=>`<td>${d}</td>`).join('')}<td><b>${totalSup}</b></td></tr>
+      </tbody>
+    </table>
+    <p><b>مجموع العرض:</b> ${totalSup} | <b>مجموع الطلب:</b> ${totalDem} → ${totalSup===totalDem ? '✅ مشكلة متوازنة' : '⚠️ غير متوازنة'}</p>
+    <p><b>الطرق المطلوبة:</b> ${keys.map(k=>METHODS[k]).join(' ، ')}</p>
+    <div class="page-break"></div>
+  `;
+
+  // Page 2+: Solutions
+  printHTML += `<h2 style="color:#1e3a5f;border-bottom:2px solid #1e3a5f;padding-bottom:6px">ثانياً: الحل التفصيلي خطوة بخطوة</h2>`;
+
+  if(keys.length > 1){
+    let minCost = Math.min(...keys.map(k => results[k].total));
+    printHTML += `<h3>مقارنة سريعة بين الطرق</h3>
+    <table>
+      <thead><tr><th>الطريقة</th><th>إجمالي التكلفة</th><th>عدد الخلايا المشغولة</th></tr></thead>
+      <tbody>
+        ${keys.map(k => `<tr style="${results[k].total===minCost?'background:#d1e7dd;font-weight:bold':''}">
+          <td>${METHODS[k]}</td><td>${results[k].total.toFixed(0)}</td><td>${results[k].occ} / ${R+C-1}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>`;
+  }
+
+  keys.forEach(k => {
+    const res = results[k];
+    const req = R + C - 1;
+    const deg = res.occ < req;
+    printHTML += `
+      <div class="method-box">
+        <div class="method-title"><span>${METHODS[k]}</span></div>
+        ${renderTable(costs, sup, dem, res.alloc)}
+        <div class="summary ${deg ? 'deg' : ''}">
+          <b>إجمالي التكلفة: ${res.total.toFixed(0)}</b> | الخلايا المشغولة: ${res.occ} / ${req} | ${deg ? 'متدهور (مع ε)' : 'غير متدهور'}
+        </div>
+        <h3>الخطوات:</h3>
+        ${res.steps.map(st => `
+          <div class="step-card">
+            <div class="step-head">${st.title}</div>
+            <div class="step-desc">${st.desc}</div>
+            ${renderMiniTable(costs, st.snap, null, st.isEps)}
+          </div>
+        `).join('')}
+      </div>
+    `;
+  });
+
+  document.getElementById('printArea').innerHTML = printHTML;
+  window.print();
+}
+
+/* Init */
+buildGrid(false);
 </script>
 </body>
 </html>
