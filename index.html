@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حاسبة QSB الشاملة</title>
+<style>
+:root{--primary:#1e3a5f;--accent:#2e7d32;--bg:#f4f6f9;--card:#fff;--border:#d0d7de}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:#1a1a1a;direction:rtl}
+header{background:var(--primary);color:#fff;padding:14px;text-align:center;font-size:19px;font-weight:bold}
+.container{padding:12px;max-width:900px;margin:0 auto}
+.topics{display:grid;gap:10px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;cursor:pointer}
+.card:hover{background:#eef4fb}
+.card h3{margin:0 0 4px;font-size:16px}
+.card p{margin:0;font-size:12px;color:#666}
+.card.dis{opacity:.55;cursor:default}
+.back{background:none;border:none;color:var(--primary);font-size:16px;padding:8px 0;cursor:pointer}
+.screen{display:none}
+.screen.on{display:block}
+.grid{display:grid;gap:4px;margin:10px 0}
+.grid input{width:100%;padding:8px 4px;text-align:center;border:1px solid var(--border);border-radius:6px;font-size:14px;min-width:0}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+button.p{background:var(--accent);color:#fff;border:none;padding:10px 14px;border-radius:8px;font-size:14px;cursor:pointer}
+button.s{background:var(--primary);color:#fff;border:none;padding:10px 14px;border-radius:8px;font-size:14px;cursor:pointer}
+table{width:100%;border-collapse:collapse;margin:10px 0;background:#fff;font-size:13px}
+th,td{border:1px solid var(--border);padding:6px 4px;text-align:center}
+th{background:#e8eef5}
+td.alloc{background:#d4edda}
+.cost{font-size:11px;color:#777}
+.steps{background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px;max-height:280px;overflow:auto;font-size:13px}
+.steps p{margin:4px 0}
+.summary{background:#e8f5e9;border:1px solid #a5d6a7;border-radius:8px;padding:12px;margin:10px 0}
+.summary.deg{background:#fff3e0;border-color:#ffcc80}
+@media print{
+  body{background:#fff}
+  header,.back,.btn-row,.no-print{display:none!important}
+  .container{max-width:100%;padding:0}
+  .screen{display:block!important}
+  table{font-size:11px}
+}
+</style>
+</head>
+<body>
+<header class="no-print">حاسبة QSB الشاملة</header>
+<div class="container">
+
+<!-- Home -->
+<div id="home" class="screen on">
+  <div class="topics">
+    <div class="card" onclick="open_('transport')"><h3>🚚 نماذج النقل</h3><p>الشمالي الغربي • أقل تكلفة • فوغل (VAM)</p></div>
+    <div class="card dis"><h3>👷 التخصيص (Hungarian)</h3><p>قريباً</p></div>
+    <div class="card dis"><h3>🕸️ CPM / PERT</h3><p>قريباً</p></div>
+    <div class="card dis"><h3>📈 البرمجة الخطية</h3><p>قريباً</p></div>
+    <div class="card dis"><h3>🎲 تحليل القرار</h3><p>قريباً</p></div>
+    <div class="card dis"><h3>📦 المخزون (EOQ)</h3><p>قريباً</p></div>
+    <div class="card dis"><h3>⏳ نظرية الانتظار</h3><p>قريباً</p></div>
+    <div class="card dis"><h3>♟️ نظرية الألعاب</h3><p>قريباً</p></div>
+    <div class="card dis"><h3>📊 التنبؤ</h3><p>قريباً</p></div>
+    <div class="card dis"><h3>⚖️ تحليل التعادل</h3><p>قريباً</p></div>
+    <div class="card dis"><h3>🎯 المحاكاة</h3><p>قريباً</p></div>
+  </div>
+</div>
+
+<!-- Transportation -->
+<div id="transport" class="screen">
+  <button class="back no-print" onclick="open_('home')">← رجوع</button>
+  <h2>نماذج النقل</h2>
+  <div class="no-print">
+    <label>الصفوف: <input type="number" id="R" value="3" min="2" max="10" style="width:55px" onchange="buildGrid()"></label>
+    <label style="margin-right:10px">الأعمدة: <input type="number" id="C" value="4" min="2" max="10" style="width:55px" onchange="buildGrid()"></label>
+    <div class="btn-row"><button class="s" onclick="loadEx()">تحميل المثال</button></div>
+  </div>
+  <h3>مصفوفة التكاليف</h3>
+  <div id="grid" class="grid"></div>
+  <div class="btn-row no-print">
+    <button class="p" onclick="solve_('nw')">الشمالي الغربي</button>
+    <button class="p" onclick="solve_('lc')">أقل تكلفة</button>
+    <button class="p" onclick="solve_('vam')">فوغل (VAM)</button>
+  </div>
+  <div id="result"></div>
+  <div id="pdfRow" class="btn-row no-print" style="display:none">
+    <button class="s" onclick="window.print()">📄 تصدير PDF</button>
+  </div>
+</div>
+</div>
+
+<script>
+function open_(id){
+  document.querySelectorAll('.screen').forEach(e=>e.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  window.scrollTo(0,0);
+}
+function buildGrid(){
+  const R=+document.getElementById('R').value||3;
+  const C=+document.getElementById('C').value||4;
+  const g=document.getElementById('grid');
+  let h=`<div style="display:grid;grid-template-columns:50px repeat(${C},1fr) 70px;gap:4px">`;
+  h+='<div></div>';
+  for(let j=0;j<C;j++) h+=`<div style="text-align:center;font-weight:bold">D${j+1}</div>`;
+  h+='<div style="text-align:center;font-weight:bold">العرض</div>';
+  for(let i=0;i<R;i++){
+    h+=`<div style="text-align:center;font-weight:bold">F${i+1}</div>`;
+    for(let j=0;j<C;j++) h+=`<input type="number" class="cc" data-i="${i}" data-j="${j}" value="0">`;
+    h+=`<input type="number" class="ss" data-i="${i}" value="0">`;
+  }
+  h+='<div style="text-align:center;font-weight:bold">الطلب</div>';
+  for(let j=0;j<C;j++) h+=`<input type="number" class="dd" data-j="${j}" value="0">`;
+  h+='<div></div></div>';
+  g.innerHTML=h;
+}
+function loadEx(){
+  document.getElementById('R').value=3;
+  document.getElementById('C').value=4;
+  buildGrid();
+  const costs=[[9,11,6,14],[8,5,12,7],[10,15,4,9]];
+  const sup=[400,600,500], dem=[350,450,300,400];
+  document.querySelectorAll('.cc').forEach(x=>x.value=costs[+x.dataset.i][+x.dataset.j]);
+  document.querySelectorAll('.ss').forEach(x=>x.value=sup[+x.dataset.i]);
+  document.querySelectorAll('.dd').forEach(x=>x.value=dem[+x.dataset.j]);
+}
+function readIn(){
+  const R=+document.getElementById('R').value;
+  const C=+document.getElementById('C').value;
+  const costs=[],sup=[],dem=[];
+  for(let i=0;i<R;i++){
+    costs.push([]);
+    for(let j=0;j<C;j++){
+      const v=+document.querySelector(`.cc[data-i="${i}"][data-j="${j}"]`).value;
+      costs[i].push(isNaN(v)?0:v);
+    }
+    sup.push(+document.querySelector(`.ss[data-i="${i}"]`).value||0);
+  }
+  for(let j=0;j<C;j++) dem.push(+document.querySelector(`.dd[data-j="${j}"]`).value||0);
+  return {costs,sup,dem};
+}
+function totalCost(a,c){
+  let t=0;
+  for(let i=0;i<a.length;i++)for(let j=0;j<a[0].length;j++) if(a[i][j]!=null) t+=a[i][j]*c[i][j];
+  return t;
+}
+function nw(c,s,d){
+  const R=c.length,C=c[0].length;
+  const a=Array.from({length:R},()=>Array(C).fill(null));
+  const ss=[...s],dd=[...d]; const steps=[]; let i=0,j=0,occ=0;
+  while(i<R&&j<C){
+    const q=Math.min(ss[i],dd[j]);
+    if(q>0){a[i][j]=q;occ++;steps.push(`(F${i+1}, D${j+1}): ${q}`);}
+    ss[i]-=q;dd[j]-=q;
+    if(ss[i]===0&&dd[j]===0) j++;
+    else if(ss[i]===0) i++;
+    else if(dd[j]===0) j++;
+  }
+  return {a,occ,steps,total:totalCost(a,c)};
+}
+function lc(c,s,d){
+  const R=c.length,C=c[0].length;
+  const a=Array.from({length:R},()=>Array(C).fill(null));
+  const ss=[...s],dd=[...d]; const steps=[]; let occ=0;
+  const cells=[];
+  for(let i=0;i<R;i++)for(let j=0;j<C;j++) cells.push([i,j,c[i][j]]);
+  cells.sort((x,y)=>x[2]-y[2]);
+  for(const [i,j,cost] of cells){
+    if(ss[i]<=0||dd[j]<=0) continue;
+    const q=Math.min(ss[i],dd[j]);
+    a[i][j]=q;occ++;
+    steps.push(`(F${i+1}, D${j+1}) تكلفة ${cost}: ${q}`);
+    ss[i]-=q;dd[j]-=q;
+  }
+  return {a,occ,steps,total:totalCost(a,c)};
+}
+function vam(c,s,d){
+  const R=c.length,C=c[0].length;
+  const a=Array.from({length:R},()=>Array(C).fill(null));
+  const ss=[...s],dd=[...d]; const steps=[]; let occ=0,it=0;
+  while(ss.some(x=>x>0)&&dd.some(x=>x>0)&&it++<100){
+    const rp=Array(R).fill(-1);
+    for(let i=0;i<R;i++){
+      if(ss[i]<=0) continue;
+      const v=[]; for(let j=0;j<C;j++) if(dd[j]>0) v.push(c[i][j]);
+      v.sort((x,y)=>x-y);
+      rp[i]=v.length>=2?v[1]-v[0]:v[0];
+    }
+    const cp=Array(C).fill(-1);
+    for(let j=0;j<C;j++){
+      if(dd[j]<=0) continue;
+      const v=[]; for(let i=0;i<R;i++) if(ss[i]>0) v.push(c[i][j]);
+      v.sort((x,y)=>x-y);
+      cp[j]=v.length>=2?v[1]-v[0]:v[0];
+    }
+    let bp=-1,isRow=true,idx=-1;
+    for(let i=0;i<R;i++) if(rp[i]>bp){bp=rp[i];isRow=true;idx=i;}
+    for(let j=0;j<C;j++) if(cp[j]>bp){bp=cp[j];isRow=false;idx=j;}
+    let i=0,j=0,mc=Infinity;
+    if(isRow){i=idx; for(let cc=0;cc<C;cc++) if(dd[cc]>0&&c[i][cc]<mc){mc=c[i][cc];j=cc;}}
+    else {j=idx; for(let rr=0;rr<R;rr++) if(ss[rr]>0&&c[rr][j]<mc){mc=c[rr][j];i=rr;}}
+    const q=Math.min(ss[i],dd[j]);
+    if(q<=0) break;
+    a[i][j]=q;occ++;
+    steps.push(`جزاء=${bp} → (F${i+1}, D${j+1}) تكلفة ${mc}: ${q}`);
+    ss[i]-=q;dd[j]-=q;
+  }
+  return {a,occ,steps,total:totalCost(a,c)};
+}
+function solve_(m){
+  const {costs,sup,dem}=readIn();
+  const R=costs.length,C=costs[0].length;
+  const ss=sup.reduce((x,y)=>x+y,0), dd=dem.reduce((x,y)=>x+y,0);
+  if(Math.abs(ss-dd)>0.01){
+    document.getElementById('result').innerHTML=
+      `<div class="summary deg">⚠️ غير متوازنة: العرض ${ss} ≠ الطلب ${dd}</div>`;
+    document.getElementById('pdfRow').style.display='none';
+    return;
+  }
+  const r = m==='nw'?nw(costs,sup,dem):m==='lc'?lc(costs,sup,dem):vam(costs,sup,dem);
+  const name = m==='nw'?'الركن الشمالي الغربي':m==='lc'?'أقل تكلفة':'فوغل (VAM)';
+  const req=R+C-1;
+  const deg=r.occ<req;
+  let h=`<h3>الحل: ${name}</h3>`;
+  h+='<table><thead><tr><th></th>';
+  for(let j=0;j<C;j++) h+=`<th>D${j+1}</th>`;
+  h+='<th>العرض</th></tr></thead><tbody>';
+  for(let i=0;i<R;i++){
+    h+=`<tr><th>F${i+1}</th>`;
+    for(let j=0;j<C;j++){
+      const v=r.a[i][j];
+      h+=`<td class="${v!=null?'alloc':''}"><div class="cost">${costs[i][j]}</div><b>${v!=null?v:'—'}</b></td>`;
+    }
+    h+=`<td>${sup[i]}</td></tr>`;
+  }
+  h+='<tr><th>الطلب</th>';
+  for(let j=0;j<C;j++) h+=`<td>${dem[j]}</td>`;
+  h+='<td>—</td></tr></tbody></table>';
+  h+=`<div class="summary ${deg?'deg':''}"><strong>إجمالي التكلفة: ${r.total.toFixed(0)}</strong><br>`;
+  h+=`الخلايا المشغولة: ${r.occ} / المطلوب: ${req}<br>`;
+  h+=deg?'⚠️ الحل متدهور':'✅ الحل غير متدهور';
+  h+='</div><h3>الخطوات:</h3><div class="steps">';
+  r.steps.forEach(x=>h+=`<p>• ${x}</p>`);
+  h+='</div>';
+  document.getElementById('result').innerHTML=h;
+  document.getElementById('pdfRow').style.display='block';
+}
+buildGrid();
+</script>
+</body>
+</html>
