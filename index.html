@@ -19,16 +19,31 @@ header{background:var(--primary);color:#fff;padding:14px;text-align:center;font-
 .back{background:none;border:none;color:var(--primary);font-size:16px;padding:8px 0;cursor:pointer;font-weight:bold}
 .screen{display:none}
 .screen.on{display:block}
-.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#fff;padding:10px;border-radius:10px;border:1px solid var(--border);margin-bottom:10px}
-.controls input[type=number]{width:56px;padding:6px;border:1px solid var(--border);border-radius:6px;text-align:center;font-size:15px}
+
+/* Setup card */
+.setup-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px}
+.setup-card h3{margin:0 0 10px;font-size:15px;color:var(--primary)}
+.dims-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.setup-grid{display:grid;gap:10px}
+.setup-grid label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:bold;color:#333}
+.setup-grid input{padding:9px;border:1px solid var(--border);border-radius:8px;font-size:15px;width:100%}
+.saved-list{margin-top:10px;display:grid;gap:8px}
+.saved-item{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--border);border-radius:8px;padding:8px;background:#f8fafc}
+.saved-item small{color:#666;font-size:11px}
+.saved-item .actions{display:flex;gap:6px;flex-shrink:0}
+
+/* Grid */
 .grid-wrap{overflow-x:auto;margin:10px 0;padding-bottom:4px}
 .grid{display:grid;gap:5px;min-width:max-content}
-.grid input{width:62px;padding:7px 4px;text-align:center;border:1px solid var(--border);border-radius:6px;font-size:14px}
+.grid input{width:64px;padding:7px 4px;text-align:center;border:1px solid var(--border);border-radius:6px;font-size:14px}
 .grid .lbl{display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:13px;color:var(--primary)}
+
 .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 button.p{background:var(--accent);color:#fff;border:none;padding:10px 14px;border-radius:8px;font-size:14px;cursor:pointer;font-weight:bold}
 button.s{background:var(--primary);color:#fff;border:none;padding:10px 14px;border-radius:8px;font-size:14px;cursor:pointer}
 button.o{background:#fff;color:var(--primary);border:1px solid var(--primary);padding:9px 12px;border-radius:8px;font-size:13px;cursor:pointer}
+button.o.danger{color:#b02a37;border-color:#b02a37}
+.method-label{font-size:13px;font-weight:bold;color:var(--primary);margin-top:6px}
 
 /* PDF-style tables */
 .table-wrap{overflow-x:auto;margin:8px 0}
@@ -86,7 +101,7 @@ td.hist-td{background:#f8fafc;font-size:10px;line-height:1.4;max-width:95px;whit
   <!-- Home -->
   <div id="home" class="screen on">
     <div class="topics">
-      <div class="card" onclick="open_('transport')"><h3>🚚 نماذج النقل (Transportation)</h3><p>الركن الشمالي الغربي • أقل تكلفة • فوغل VAM — بجميع الطرق مع الخطوات وجداول الشطب</p></div>
+      <div class="card" onclick="open_('transport')"><h3>🚚 نماذج النقل (Transportation)</h3><p>الركن الشمالي الغربي • أقل تكلفة • فوغل VAM — بجميع الطرق مع الخطوات</p></div>
       <div class="card dis"><h3>👷 التخصيص (Hungarian)</h3><p>قريباً</p></div>
       <div class="card dis"><h3>🕸️ CPM / PERT</h3><p>قريباً</p></div>
       <div class="card dis"><h3>📈 البرمجة الخطية</h3><p>قريباً</p></div>
@@ -105,31 +120,47 @@ td.hist-td{background:#f8fafc;font-size:10px;line-height:1.4;max-width:95px;whit
     <button class="back" onclick="open_('home')">← رجوع للقائمة الرئيسية</button>
     <h2>نماذج النقل</h2>
 
-    <div class="controls">
-      <label>الصفوف (S): <input type="number" id="R" value="3" min="2" max="10" oninput="onDimChange()"></label>
-      <label>الأعمدة (M): <input type="number" id="C" value="4" min="2" max="10" oninput="onDimChange()"></label>
-      <button class="s" onclick="loadExample(1)">مثال 1</button>
-      <button class="s" onclick="loadExample(2)">مثال 2</button>
-      <button class="s" onclick="loadExample(3)">مثال 3</button>
-      <button class="s" onclick="loadExample(4)">مثال 4</button>
-      <button class="s" onclick="loadExample(5)">مثال 5</button>
-      <button class="o" onclick="loadExample(0)">المثال السابق</button>
+    <!-- Setup panel -->
+    <div class="setup-card">
+      <h3>إعداد المشكلة</h3>
+      <div class="dims-row">
+        <label>عدد الصفوف (المصادر S)<br>
+          <input type="number" id="R" min="2" max="12" placeholder="مثال: 3" oninput="onDimChange()">
+        </label>
+        <label>عدد الأعمدة (الوجهات M)<br>
+          <input type="number" id="C" min="2" max="12" placeholder="مثال: 4" oninput="onDimChange()">
+        </label>
+      </div>
+      <div class="setup-grid">
+        <label>تسمية المثال<br>
+          <input type="text" id="exName" placeholder="مثال: سؤال 1">
+        </label>
+        <div class="btn-row">
+          <button class="s" onclick="saveExample()">💾 حفظ المثال</button>
+          <button class="o" onclick="toggleSaved()">📂 الأمثلة المحفوظة (<span id="savedCount">0</span>)</button>
+        </div>
+      </div>
+      <div id="savedList" class="saved-list" style="display:none"></div>
     </div>
 
-    <h3>مصفوفة التكاليف والعرض والطلب</h3>
-    <div class="grid-wrap"><div id="grid" class="grid"></div></div>
+    <!-- Data entry area (hidden until dims valid) -->
+    <div id="dataArea" style="display:none">
+      <h3>إدخال البيانات (التكاليف + العرض + الطلب)</h3>
+      <div class="grid-wrap"><div id="grid" class="grid"></div></div>
 
-    <div class="btn-row">
-      <button class="p" onclick="solveAll()">🚀 حل بجميع الطرق (مقارنة)</button>
-      <button class="o" onclick="solveSingle('nw')">الركن الشمالي الغربي</button>
-      <button class="o" onclick="solveSingle('lc')">أقل تكلفة</button>
-      <button class="o" onclick="solveSingle('vam')">فوغل (VAM)</button>
+      <div class="method-label">اختر طريقة للحل (الطرق الثلاث):</div>
+      <div class="btn-row">
+        <button class="o" onclick="solveSingle('nw')">الركن الشمالي الغربي</button>
+        <button class="o" onclick="solveSingle('lc')">أقل تكلفة</button>
+        <button class="o" onclick="solveSingle('vam')">فوغل (VAM)</button>
+        <button class="p" onclick="solveAll()">🚀 حل بجميع الطرق</button>
+      </div>
     </div>
 
     <div id="result"></div>
 
     <div id="pdfRow" class="btn-row" style="display:none">
-      <button class="p" onclick="exportPDF()">📄 تصدير / طباعة PDF (السؤال ثم الحل)</button>
+      <button class="p" onclick="exportPDF()">📄 حفظ PDF (السؤال ثم الحل)</button>
     </div>
   </div>
 </div>
@@ -144,45 +175,8 @@ const METHODS = {
   vam: 'طريقة فوغل التقريبية (Vogel Approximation Method - VAM)'
 };
 
-/* Examples from PDF + previous example */
-const EXAMPLES = {
-  0: {
-    name: 'المثال السابق (F/D)',
-    costs: [[9,11,6,14],[8,5,12,7],[10,15,4,9]],
-    sup: [400,600,500],
-    dem: [350,450,300,400]
-  },
-  1: {
-    name: 'Question 1: S1-S3 / M1-M4',
-    costs: [[12,10,8,5],[7,3,14,4],[6,20,2,22]],
-    sup: [600,500,300],
-    dem: [300,200,400,500]
-  },
-  2: {
-    name: 'Question 2: S1-S4 / M1-M3 (NW)',
-    costs: [[13,11,9],[3,7,6],[8,18,14],[12,17,18]],
-    sup: [800,300,700,800],
-    dem: [1000,700,900]
-  },
-  3: {
-    name: 'Question 3: 1-3 / A-D (LC)',
-    costs: [[6,7,8,9],[13,10,9,3],[9,11,4,5]],
-    sup: [500,600,900],
-    dem: [500,300,400,800]
-  },
-  4: {
-    name: 'Question 4: 1-3 / A-D (VAM)',
-    costs: [[4,3,8,7],[13,10,9,3],[9,11,4,5]],
-    sup: [3000,2100,1900],
-    dem: [2500,1500,2400,600]
-  },
-  5: {
-    name: 'Question 5: 1-3 / A-E (NW)',
-    costs: [[12,10,8,5,8],[7,3,14,4,14],[6,20,2,22,2]],
-    sup: [800,900,800],
-    dem: [500,700,400,300,600]
-  }
-};
+let lastSolvedData = null;
+const STORAGE_KEY = 'qsb_transport_examples_v1';
 
 function open_(id){
   document.querySelectorAll('.screen').forEach(e=>e.classList.remove('on'));
@@ -190,49 +184,48 @@ function open_(id){
   window.scrollTo(0,0);
 }
 
-let lastSaved = { costs:null, sup:null, dem:null, R:3, C:4 };
+/* ================= Storage ================= */
+function loadSaved(){
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch(e){ return []; }
+}
+function storeSaved(arr){
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); } catch(e){}
+}
+function updateSavedCount(){
+  const el = document.getElementById('savedCount');
+  if(el) el.textContent = loadSaved().length;
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 
-function readCurrentGrid(){
-  const R = +document.getElementById('R').value || 3;
-  const C = +document.getElementById('C').value || 4;
-  const costs=[], sup=[], dem=[];
-  const cEls = document.querySelectorAll('.cc');
+/* ================= Grid build/read ================= */
+function readGridData(){
   const sEls = document.querySelectorAll('.ss');
   const dEls = document.querySelectorAll('.dd');
-  if(cEls.length === R*C && sEls.length === R && dEls.length === C){
-    for(let i=0;i<R;i++){
-      costs.push([]);
-      for(let j=0;j<C;j++){
-        const el = document.querySelector(`.cc[data-i="${i}"][data-j="${j}"]`);
-        costs[i].push(el ? +el.value || 0 : 0);
-      }
-      const se = document.querySelector(`.ss[data-i="${i}"]`);
-      sup.push(se ? +se.value || 0 : 0);
-    }
+  const R = sEls.length;
+  const C = dEls.length;
+  if(!R || !C) return null;
+  const costs = [], sup = [], dem = [];
+  for(let i=0;i<R;i++){
+    costs.push([]);
     for(let j=0;j<C;j++){
-      const de = document.querySelector(`.dd[data-j="${j}"]`);
-      dem.push(de ? +de.value || 0 : 0);
+      const el = document.querySelector(`.cc[data-i="${i}"][data-j="${j}"]`);
+      costs[i].push(el ? (+el.value || 0) : 0);
     }
-    lastSaved = { costs, sup, dem, R, C };
+    const se = document.querySelector(`.ss[data-i="${i}"]`);
+    sup.push(se ? (+se.value || 0) : 0);
   }
+  for(let j=0;j<C;j++){
+    const de = document.querySelector(`.dd[data-j="${j}"]`);
+    dem.push(de ? (+de.value || 0) : 0);
+  }
+  return { R, C, costs, sup, dem };
 }
 
-function onDimChange(){
-  readCurrentGrid();
-  const Rraw = +document.getElementById('R').value;
-  const Craw = +document.getElementById('C').value;
-  if(!Rraw || Rraw < 2 || Rraw > 10 || !Craw || Craw < 2 || Craw > 10) return;
-  buildGrid(true);
-}
-
-function buildGrid(useSaved=false){
-  const R = Math.max(2, Math.min(10, +document.getElementById('R').value || 3));
-  const C = Math.max(2, Math.min(10, +document.getElementById('C').value || 4));
+function buildGrid(R, C, prev){
   const g = document.getElementById('grid');
-
-  const oldCosts = lastSaved.costs, oldSup = lastSaved.sup, oldDem = lastSaved.dem;
-
-  let html = `<div style="display:grid;grid-template-columns:52px repeat(${C}, 62px) 68px;gap:5px;align-items:center">`;
+  let html = `<div style="display:grid;grid-template-columns:52px repeat(${C}, 64px) 70px;gap:5px;align-items:center">`;
   html += `<div class="lbl"></div>`;
   for(let j=0;j<C;j++) html += `<div class="lbl">M${j+1}</div>`;
   html += `<div class="lbl">Supply</div>`;
@@ -240,49 +233,141 @@ function buildGrid(useSaved=false){
   for(let i=0;i<R;i++){
     html += `<div class="lbl">S${i+1}</div>`;
     for(let j=0;j<C;j++){
-      const val = (useSaved && oldCosts && oldCosts[i] && oldCosts[i][j] !== undefined) ? oldCosts[i][j] : 0;
-      html += `<input type="number" class="cc" data-i="${i}" data-j="${j}" value="${val}" oninput="readCurrentGrid()">`;
+      let val = '';
+      if(prev && prev.costs && prev.costs[i] && prev.costs[i][j] !== undefined && prev.costs[i][j] !== 0){
+        val = prev.costs[i][j];
+      }
+      html += `<input type="number" class="cc" data-i="${i}" data-j="${j}" value="${val}" placeholder="0" oninput="clearResult()">`;
     }
-    const sVal = (useSaved && oldSup && oldSup[i] !== undefined) ? oldSup[i] : 0;
-    html += `<input type="number" class="ss" data-i="${i}" value="${sVal}" oninput="readCurrentGrid()">`;
+    let sVal = '';
+    if(prev && prev.sup && prev.sup[i] !== undefined && prev.sup[i] !== 0){
+      sVal = prev.sup[i];
+    }
+    html += `<input type="number" class="ss" data-i="${i}" value="${sVal}" placeholder="0" oninput="clearResult()">`;
   }
 
   html += `<div class="lbl">Demand</div>`;
   for(let j=0;j<C;j++){
-    const dVal = (useSaved && oldDem && oldDem[j] !== undefined) ? oldDem[j] : 0;
-    html += `<input type="number" class="dd" data-j="${j}" value="${dVal}" oninput="readCurrentGrid()">`;
+    let dVal = '';
+    if(prev && prev.dem && prev.dem[j] !== undefined && prev.dem[j] !== 0){
+      dVal = prev.dem[j];
+    }
+    html += `<input type="number" class="dd" data-j="${j}" value="${dVal}" placeholder="0" oninput="clearResult()">`;
   }
   html += `<div class="lbl"></div></div>`;
   g.innerHTML = html;
 }
 
-function loadExample(n){
-  const ex = EXAMPLES[n] || EXAMPLES[0];
-  const R = ex.costs.length, C = ex.costs[0].length;
-  document.getElementById('R').value = R;
-  document.getElementById('C').value = C;
-  lastSaved = { costs: ex.costs.map(r=>[...r]), sup: [...ex.sup], dem: [...ex.dem], R, C };
-  buildGrid(true);
-  document.getElementById('result').innerHTML = '';
-  document.getElementById('pdfRow').style.display = 'none';
-}
+function onDimChange(){
+  clearResult();
+  const Rraw = document.getElementById('R').value.trim();
+  const Craw = document.getElementById('C').value.trim();
+  const R = parseInt(Rraw, 10), C = parseInt(Craw, 10);
 
-function getData(){
-  readCurrentGrid();
-  const R = +document.getElementById('R').value;
-  const C = +document.getElementById('C').value;
-  const costs = [], sup = [], dem = [];
-  for(let i=0;i<R;i++){
-    costs.push([]);
-    for(let j=0;j<C;j++){
-      costs[i].push(+document.querySelector(`.cc[data-i="${i}"][data-j="${j}"]`).value || 0);
-    }
-    sup.push(+document.querySelector(`.ss[data-i="${i}"]`).value || 0);
+  if(!Rraw || !Craw || isNaN(R) || isNaN(C) || R < 2 || R > 12 || C < 2 || C > 12){
+    document.getElementById('dataArea').style.display = 'none';
+    document.getElementById('grid').innerHTML = '';
+    return;
   }
-  for(let j=0;j<C;j++) dem.push(+document.querySelector(`.dd[data-j="${j}"]`).value || 0);
-  return { costs, sup, dem, R, C };
+
+  const prev = readGridData();
+  buildGrid(R, C, prev);
+  document.getElementById('dataArea').style.display = 'block';
 }
 
+function clearResult(){
+  const r = document.getElementById('result');
+  if(r) r.innerHTML = '';
+  const p = document.getElementById('pdfRow');
+  if(p) p.style.display = 'none';
+  lastSolvedData = null;
+}
+
+/* ================= Save/Load examples ================= */
+function saveExample(){
+  const d = readGridData();
+  if(!d){
+    alert('أدخل عدد الصفوف والأعمدة أولاً لتظهر خانات البيانات.');
+    return;
+  }
+  const nameInput = document.getElementById('exName');
+  let name = nameInput.value.trim();
+  if(!name){
+    name = 'مثال ' + new Date().toLocaleString('ar-IQ');
+  }
+  const list = loadSaved();
+  list.unshift({
+    id: 'ex_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
+    name,
+    R: d.R, C: d.C,
+    costs: d.costs, sup: d.sup, dem: d.dem,
+    savedAt: Date.now()
+  });
+  if(list.length > 60) list.length = 60;
+  storeSaved(list);
+  updateSavedCount();
+  alert('✅ تم حفظ المثال: ' + name);
+  const sl = document.getElementById('savedList');
+  if(sl.style.display !== 'none') renderSaved();
+}
+
+function toggleSaved(){
+  const el = document.getElementById('savedList');
+  if(el.style.display === 'none' || !el.style.display){
+    el.style.display = 'grid';
+    renderSaved();
+  } else {
+    el.style.display = 'none';
+  }
+}
+
+function renderSaved(){
+  const el = document.getElementById('savedList');
+  const list = loadSaved();
+  if(!list.length){
+    el.innerHTML = '<div style="color:#666;font-size:13px;padding:6px">لا توجد أمثلة محفوظة بعد.</div>';
+    return;
+  }
+  el.innerHTML = list.map(it => `
+    <div class="saved-item">
+      <div style="min-width:0">
+        <b style="word-break:break-word">${escapeHtml(it.name)}</b><br>
+        <small>${it.R} × ${it.C} — ${new Date(it.savedAt).toLocaleString('ar-IQ')}</small>
+      </div>
+      <div class="actions">
+        <button class="o" onclick="loadSavedExample('${it.id}')">تحميل</button>
+        <button class="o danger" onclick="deleteSavedExample('${it.id}')">حذف</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function loadSavedExample(id){
+  const it = loadSaved().find(x => x.id === id);
+  if(!it) return;
+  document.getElementById('R').value = it.R;
+  document.getElementById('C').value = it.C;
+  document.getElementById('exName').value = it.name;
+  buildGrid(it.R, it.C, it);
+  document.getElementById('dataArea').style.display = 'block';
+  document.getElementById('savedList').style.display = 'none';
+  clearResult();
+  solveAll();
+  setTimeout(() => {
+    const res = document.getElementById('result');
+    if(res) res.scrollIntoView({behavior:'smooth', block:'start'});
+  }, 120);
+}
+
+function deleteSavedExample(id){
+  if(!confirm('هل تريد حذف هذا المثال؟')) return;
+  const list = loadSaved().filter(x => x.id !== id);
+  storeSaved(list);
+  updateSavedCount();
+  renderSaved();
+}
+
+/* ================= Math ================= */
 function cloneMat(m){ return m.map(r => r ? [...r] : null); }
 function cloneHist(h){ return h.map(arr => [...arr]); }
 function totalCost(a, c){
@@ -293,7 +378,6 @@ function totalCost(a, c){
   return t;
 }
 
-/* Helper: add epsilon if degenerate, matching PDF rule "lowest cost unused cell" */
 function addEpsilonIfNeeded(costs, alloc, occ, steps, supHist, demHist){
   const R = costs.length, C = costs[0].length;
   const req = R + C - 1;
@@ -313,12 +397,12 @@ function addEpsilonIfNeeded(costs, alloc, occ, steps, supHist, demHist){
     snap: cloneMat(alloc),
     supHist: cloneHist(supHist),
     demHist: cloneHist(demHist),
-    isEps: { i:best.i, j:best.j }
+    isEps: { i: best.i, j: best.j }
   });
   return { occ, added:true };
 }
 
-/* ================= 1) Northwest Corner ================= */
+/* NW */
 function solveNW(costs, sup, dem){
   const R = costs.length, C = costs[0].length;
   const alloc = Array.from({length:R}, () => Array(C).fill(null));
@@ -336,7 +420,6 @@ function solveNW(costs, sup, dem){
       if(ss[i] === 0) i++; else j++;
       continue;
     }
-
     alloc[i][j] = qty;
     occ++;
     ss[i] -= qty; dd[j] -= qty;
@@ -366,7 +449,7 @@ function solveNW(costs, sup, dem){
   return { alloc, occ, steps, total: totalCost(alloc, costs), supHist, demHist };
 }
 
-/* ================= 2) Least-Cost ================= */
+/* LC */
 function solveLC(costs, sup, dem){
   const R = costs.length, C = costs[0].length;
   const alloc = Array.from({length:R}, () => Array(C).fill(null));
@@ -399,7 +482,7 @@ function solveLC(costs, sup, dem){
       snap: cloneMat(alloc),
       supHist: cloneHist(supHist),
       demHist: cloneHist(demHist),
-      hl: { i:cell.i, j:cell.j }
+      hl: { i: cell.i, j: cell.j }
     });
   }
 
@@ -408,7 +491,7 @@ function solveLC(costs, sup, dem){
   return { alloc, occ, steps, total: totalCost(alloc, costs), supHist, demHist };
 }
 
-/* ================= 3) VAM ================= */
+/* VAM */
 function solveVAM(costs, sup, dem){
   const R = costs.length, C = costs[0].length;
   const alloc = Array.from({length:R}, () => Array(C).fill(null));
@@ -486,7 +569,7 @@ function solveVAM(costs, sup, dem){
   return { alloc, occ, steps, total: totalCost(alloc, costs), supHist, demHist };
 }
 
-/* ================= Rendering PDF-style ================= */
+/* ================= Rendering ================= */
 function renderHist(arr){
   return arr.map((v, idx) => {
     if(idx === arr.length - 1){
@@ -555,15 +638,16 @@ function renderMethodResult(key, costs, sup, dem, res, isBest=false){
   return h;
 }
 
-let lastSolvedData = null;
-
+/* ================= Solve ================= */
 function solveSingle(key){
-  const data = getData();
+  const data = readGridData();
+  if(!data){ alert('أدخل بيانات المشكلة أولاً'); return; }
   const totalSup = data.sup.reduce((a,b) => a+b, 0);
   const totalDem = data.dem.reduce((a,b) => a+b, 0);
   if(Math.abs(totalSup - totalDem) > 0.001){
     document.getElementById('result').innerHTML = `<div class="summary deg">⚠️ المشكلة غير متوازنة: مجموع العرض (${totalSup}) ≠ مجموع الطلب (${totalDem}).</div>`;
     document.getElementById('pdfRow').style.display = 'none';
+    lastSolvedData = null;
     return;
   }
 
@@ -574,15 +658,18 @@ function solveSingle(key){
   lastSolvedData = { data, results: { [key]: res }, keys: [key] };
   document.getElementById('result').innerHTML = renderMethodResult(key, data.costs, data.sup, data.dem, res, true);
   document.getElementById('pdfRow').style.display = 'block';
+  document.getElementById('result').scrollIntoView({behavior:'smooth', block:'start'});
 }
 
 function solveAll(){
-  const data = getData();
+  const data = readGridData();
+  if(!data){ alert('أدخل بيانات المشكلة أولاً'); return; }
   const totalSup = data.sup.reduce((a,b) => a+b, 0);
   const totalDem = data.dem.reduce((a,b) => a+b, 0);
   if(Math.abs(totalSup - totalDem) > 0.001){
     document.getElementById('result').innerHTML = `<div class="summary deg">⚠️ المشكلة غير متوازنة: مجموع العرض (${totalSup}) ≠ مجموع الطلب (${totalDem}).</div>`;
     document.getElementById('pdfRow').style.display = 'none';
+    lastSolvedData = null;
     return;
   }
 
@@ -617,6 +704,7 @@ function solveAll(){
   lastSolvedData = { data, results, keys };
   document.getElementById('result').innerHTML = h;
   document.getElementById('pdfRow').style.display = 'block';
+  document.getElementById('result').scrollIntoView({behavior:'smooth', block:'start'});
 }
 
 /* ================= PDF Export ================= */
@@ -688,8 +776,18 @@ function exportPDF(){
   window.print();
 }
 
-/* Init */
-buildGrid(false);
+/* ================= Init ================= */
+function initTransport(){
+  document.getElementById('R').value = '';
+  document.getElementById('C').value = '';
+  document.getElementById('exName').value = '';
+  document.getElementById('grid').innerHTML = '';
+  document.getElementById('dataArea').style.display = 'none';
+  document.getElementById('savedList').style.display = 'none';
+  clearResult();
+  updateSavedCount();
+}
+initTransport();
 </script>
 </body>
 </html>
