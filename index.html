@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>حاسبة QSB الشاملة</title>
+<title>حاسبة QSB الشاملة — نماذج النقل</title>
 <style>
 :root{--primary:#1e3a5f;--accent:#2e7d32;--bg:#f4f6f9;--card:#fff;--border:#cfd8e3}
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:#1a1a1a;direction:rtl}
 header{background:var(--primary);color:#fff;padding:14px;text-align:center;font-size:18px;font-weight:bold}
-.container{padding:12px;max-width:960px;margin:0 auto}
+.container{padding:10px;max-width:1100px;margin:0 auto}
 .topics{display:grid;gap:10px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;cursor:pointer}
 .card:hover{background:#eef4fb}
@@ -19,48 +19,63 @@ header{background:var(--primary);color:#fff;padding:14px;text-align:center;font-
 .back{background:none;border:none;color:var(--primary);font-size:16px;padding:8px 0;cursor:pointer;font-weight:bold}
 .screen{display:none}
 .screen.on{display:block}
-.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:#fff;padding:10px;border-radius:10px;border:1px solid var(--border);margin-bottom:10px}
-.controls input[type=number]{width:60px;padding:6px;border:1px solid var(--border);border-radius:6px;text-align:center;font-size:15px}
-.grid-wrap{overflow-x:auto;margin:10px 0}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#fff;padding:10px;border-radius:10px;border:1px solid var(--border);margin-bottom:10px}
+.controls input[type=number]{width:56px;padding:6px;border:1px solid var(--border);border-radius:6px;text-align:center;font-size:15px}
+.grid-wrap{overflow-x:auto;margin:10px 0;padding-bottom:4px}
 .grid{display:grid;gap:5px;min-width:max-content}
-.grid input{width:66px;padding:7px 4px;text-align:center;border:1px solid var(--border);border-radius:6px;font-size:14px}
+.grid input{width:62px;padding:7px 4px;text-align:center;border:1px solid var(--border);border-radius:6px;font-size:14px}
 .grid .lbl{display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:13px;color:var(--primary)}
-.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 button.p{background:var(--accent);color:#fff;border:none;padding:10px 14px;border-radius:8px;font-size:14px;cursor:pointer;font-weight:bold}
 button.s{background:var(--primary);color:#fff;border:none;padding:10px 14px;border-radius:8px;font-size:14px;cursor:pointer}
-button.o{background:#fff;color:var(--primary);border:1px solid var(--primary);padding:9px 13px;border-radius:8px;font-size:14px;cursor:pointer}
-table{width:100%;border-collapse:collapse;margin:8px 0;background:#fff;font-size:13px}
-th,td{border:1px solid var(--border);padding:6px 4px;text-align:center}
-th{background:#e8eef5}
-td.alloc{background:#d4edda;font-weight:bold}
-td.eps{background:#fff3cd;font-weight:bold}
-.cost{font-size:10px;color:#666;display:block}
-.summary{background:#e8f5e9;border:1px solid #a5d6a7;border-radius:10px;padding:12px;margin:10px 0}
+button.o{background:#fff;color:var(--primary);border:1px solid var(--primary);padding:9px 12px;border-radius:8px;font-size:13px;cursor:pointer}
+
+/* PDF-style tables */
+.table-wrap{overflow-x:auto;margin:8px 0}
+table.t-table{width:100%;border-collapse:collapse;background:#fff;font-size:12px;min-width:max-content}
+table.t-table th, table.t-table td{border:1px solid #8a99ad;padding:4px 5px;text-align:center;vertical-align:middle}
+table.t-table th{background:#e8eef5;color:#1e3a5f;font-size:11px;font-weight:bold}
+.duo{display:flex;align-items:stretch;justify-content:center;gap:4px;min-height:24px}
+.c-cost{font-size:10px;color:#777;background:#f2f5f9;padding:2px 4px;border-radius:4px;display:flex;align-items:center}
+.c-alloc{font-size:13px;font-weight:bold;display:flex;align-items:center;padding:0 3px}
+td.alloc{background:#e6f4ea}
+td.alloc .c-alloc{color:#0f5132}
+td.eps{background:#fff3cd}
+td.eps .c-alloc{color:#8a5a00;font-size:11px}
+td.hl-cell{outline:2px solid #198754;outline-offset:-2px;background:#d1e7dd !important}
+td.hist-td{background:#f8fafc;font-size:10px;line-height:1.4;max-width:95px;white-space:normal;word-break:break-word}
+.h-prev{color:#999;text-decoration:line-through;margin:0 1px}
+.h-curr{font-weight:bold;color:#0d6efd;margin:0 1px}
+.h-curr.zero{color:#dc3545}
+
+.summary{background:#e8f5e9;border:1px solid #a5d6a7;border-radius:10px;padding:12px;margin:10px 0;font-size:13px}
 .summary.deg{background:#fff3e0;border-color:#ffcc80}
 .summary.best{background:#d1e7dd;border:2px solid #198754}
-.method-box{background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px;margin:16px 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
-.method-title{background:var(--primary);color:#fff;padding:8px 12px;border-radius:8px;font-size:16px;font-weight:bold;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.method-box{background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px;margin:16px 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.method-title{background:var(--primary);color:#fff;padding:8px 12px;border-radius:8px;font-size:15px;font-weight:bold;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
 .step-card{border:1px solid var(--border);border-radius:8px;padding:10px;margin:8px 0;background:#fafbfd}
 .step-head{font-weight:bold;color:var(--primary);font-size:14px;margin-bottom:4px}
-.step-desc{font-size:13px;color:#333;line-height:1.5;margin-bottom:6px}
-.mini-table{font-size:11px;margin-top:6px}
-.mini-table th,.mini-table td{padding:3px 4px}
-.mini-table td.hl{background:#d4edda;font-weight:bold}
-.mini-table td.eps{background:#fff3cd}
-.comparison-table{width:100%;border-collapse:collapse;margin:10px 0}
-.comparison-table th{background:var(--primary);color:#fff}
+.step-desc{font-size:13px;color:#333;line-height:1.55;margin-bottom:6px}
+.comparison-table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13px;background:#fff}
+.comparison-table th{background:var(--primary);color:#fff;padding:6px}
+.comparison-table td{border:1px solid var(--border);padding:6px;text-align:center}
 .comparison-table tr.win td{background:#d1e7dd;font-weight:bold}
 
 /* Print Area */
 #printArea{display:none}
 @media print{
-  body{background:#fff;font-size:12px}
+  body{background:#fff;font-size:11px}
   header,.container{display:none !important}
   #printArea{display:block !important}
   .page-break{page-break-after:always;break-after:page}
-  .method-box{box-shadow:none;border:1px solid #999;page-break-inside:auto}
+  .method-box{box-shadow:none;border:1px solid #999;margin:10px 0}
   .step-card{page-break-inside:avoid;break-inside:avoid}
-  table{font-size:11px}
+  table.t-table{font-size:10px;min-width:0;width:100%}
+  .table-wrap{overflow:visible}
+  td.hist-td{max-width:75px;font-size:8.5px}
+  .duo{min-height:18px;gap:2px}
+  .c-cost{font-size:8.5px;padding:1px 2px}
+  .c-alloc{font-size:10.5px}
 }
 </style>
 </head>
@@ -71,7 +86,7 @@ td.eps{background:#fff3cd;font-weight:bold}
   <!-- Home -->
   <div id="home" class="screen on">
     <div class="topics">
-      <div class="card" onclick="open_('transport')"><h3>🚚 نماذج النقل (Transportation)</h3><p>الركن الشمالي الغربي • أقل تكلفة • فوغل VAM — بجميع الطرق مع الخطوات</p></div>
+      <div class="card" onclick="open_('transport')"><h3>🚚 نماذج النقل (Transportation)</h3><p>الركن الشمالي الغربي • أقل تكلفة • فوغل VAM — بجميع الطرق مع الخطوات وجداول الشطب</p></div>
       <div class="card dis"><h3>👷 التخصيص (Hungarian)</h3><p>قريباً</p></div>
       <div class="card dis"><h3>🕸️ CPM / PERT</h3><p>قريباً</p></div>
       <div class="card dis"><h3>📈 البرمجة الخطية</h3><p>قريباً</p></div>
@@ -91,9 +106,14 @@ td.eps{background:#fff3cd;font-weight:bold}
     <h2>نماذج النقل</h2>
 
     <div class="controls">
-      <label>عدد المصادر (الصفوف): <input type="number" id="R" value="3" min="2" max="10" oninput="onDimChange()"></label>
-      <label>عدد الوجهات (الأعمدة): <input type="number" id="C" value="4" min="2" max="10" oninput="onDimChange()"></label>
-      <button class="s" onclick="loadEx()">تحميل المثال</button>
+      <label>الصفوف (S): <input type="number" id="R" value="3" min="2" max="10" oninput="onDimChange()"></label>
+      <label>الأعمدة (M): <input type="number" id="C" value="4" min="2" max="10" oninput="onDimChange()"></label>
+      <button class="s" onclick="loadExample(1)">مثال 1</button>
+      <button class="s" onclick="loadExample(2)">مثال 2</button>
+      <button class="s" onclick="loadExample(3)">مثال 3</button>
+      <button class="s" onclick="loadExample(4)">مثال 4</button>
+      <button class="s" onclick="loadExample(5)">مثال 5</button>
+      <button class="o" onclick="loadExample(0)">المثال السابق</button>
     </div>
 
     <h3>مصفوفة التكاليف والعرض والطلب</h3>
@@ -114,14 +134,54 @@ td.eps{background:#fff3cd;font-weight:bold}
   </div>
 </div>
 
-<!-- Dedicated Print Area -->
+<!-- Print Area -->
 <div id="printArea"></div>
 
 <script>
 const METHODS = {
-  nw: 'طريقة الركن الشمالي الغربي (Northwest-Corner)',
-  lc: 'طريقة أقل تكلفة (Least-Cost)',
-  vam: 'طريقة فوغل التقريبية (VAM)'
+  nw: 'طريقة الركن الشمالي الغربي (Northwest-Corner Method)',
+  lc: 'طريقة أقل تكلفة (Least-Cost Method)',
+  vam: 'طريقة فوغل التقريبية (Vogel Approximation Method - VAM)'
+};
+
+/* Examples from PDF + previous example */
+const EXAMPLES = {
+  0: {
+    name: 'المثال السابق (F/D)',
+    costs: [[9,11,6,14],[8,5,12,7],[10,15,4,9]],
+    sup: [400,600,500],
+    dem: [350,450,300,400]
+  },
+  1: {
+    name: 'Question 1: S1-S3 / M1-M4',
+    costs: [[12,10,8,5],[7,3,14,4],[6,20,2,22]],
+    sup: [600,500,300],
+    dem: [300,200,400,500]
+  },
+  2: {
+    name: 'Question 2: S1-S4 / M1-M3 (NW)',
+    costs: [[13,11,9],[3,7,6],[8,18,14],[12,17,18]],
+    sup: [800,300,700,800],
+    dem: [1000,700,900]
+  },
+  3: {
+    name: 'Question 3: 1-3 / A-D (LC)',
+    costs: [[6,7,8,9],[13,10,9,3],[9,11,4,5]],
+    sup: [500,600,900],
+    dem: [500,300,400,800]
+  },
+  4: {
+    name: 'Question 4: 1-3 / A-D (VAM)',
+    costs: [[4,3,8,7],[13,10,9,3],[9,11,4,5]],
+    sup: [3000,2100,1900],
+    dem: [2500,1500,2400,600]
+  },
+  5: {
+    name: 'Question 5: 1-3 / A-E (NW)',
+    costs: [[12,10,8,5,8],[7,3,14,4,14],[6,20,2,22,2]],
+    sup: [800,900,800],
+    dem: [500,700,400,300,600]
+  }
 };
 
 function open_(id){
@@ -170,17 +230,15 @@ function buildGrid(useSaved=false){
   const C = Math.max(2, Math.min(10, +document.getElementById('C').value || 4));
   const g = document.getElementById('grid');
 
-  let oldCosts = lastSaved.costs;
-  let oldSup = lastSaved.sup;
-  let oldDem = lastSaved.dem;
+  const oldCosts = lastSaved.costs, oldSup = lastSaved.sup, oldDem = lastSaved.dem;
 
-  let html = `<div style="display:grid;grid-template-columns:56px repeat(${C}, 66px) 72px;gap:5px;align-items:center">`;
+  let html = `<div style="display:grid;grid-template-columns:52px repeat(${C}, 62px) 68px;gap:5px;align-items:center">`;
   html += `<div class="lbl"></div>`;
-  for(let j=0;j<C;j++) html += `<div class="lbl">D${j+1}</div>`;
-  html += `<div class="lbl">العرض</div>`;
+  for(let j=0;j<C;j++) html += `<div class="lbl">M${j+1}</div>`;
+  html += `<div class="lbl">Supply</div>`;
 
   for(let i=0;i<R;i++){
-    html += `<div class="lbl">F${i+1}</div>`;
+    html += `<div class="lbl">S${i+1}</div>`;
     for(let j=0;j<C;j++){
       const val = (useSaved && oldCosts && oldCosts[i] && oldCosts[i][j] !== undefined) ? oldCosts[i][j] : 0;
       html += `<input type="number" class="cc" data-i="${i}" data-j="${j}" value="${val}" oninput="readCurrentGrid()">`;
@@ -189,7 +247,7 @@ function buildGrid(useSaved=false){
     html += `<input type="number" class="ss" data-i="${i}" value="${sVal}" oninput="readCurrentGrid()">`;
   }
 
-  html += `<div class="lbl">الطلب</div>`;
+  html += `<div class="lbl">Demand</div>`;
   for(let j=0;j<C;j++){
     const dVal = (useSaved && oldDem && oldDem[j] !== undefined) ? oldDem[j] : 0;
     html += `<input type="number" class="dd" data-j="${j}" value="${dVal}" oninput="readCurrentGrid()">`;
@@ -198,13 +256,12 @@ function buildGrid(useSaved=false){
   g.innerHTML = html;
 }
 
-function loadEx(){
-  document.getElementById('R').value = 3;
-  document.getElementById('C').value = 4;
-  const costs = [[9,11,6,14],[8,5,12,7],[10,15,4,9]];
-  const sup = [400,600,500];
-  const dem = [350,450,300,400];
-  lastSaved = { costs, sup, dem, R:3, C:4 };
+function loadExample(n){
+  const ex = EXAMPLES[n] || EXAMPLES[0];
+  const R = ex.costs.length, C = ex.costs[0].length;
+  document.getElementById('R').value = R;
+  document.getElementById('C').value = C;
+  lastSaved = { costs: ex.costs.map(r=>[...r]), sup: [...ex.sup], dem: [...ex.dem], R, C };
   buildGrid(true);
   document.getElementById('result').innerHTML = '';
   document.getElementById('pdfRow').style.display = 'none';
@@ -227,12 +284,38 @@ function getData(){
 }
 
 function cloneMat(m){ return m.map(r => r ? [...r] : null); }
+function cloneHist(h){ return h.map(arr => [...arr]); }
 function totalCost(a, c){
   let t = 0;
   for(let i=0;i<a.length;i++)
     for(let j=0;j<a[0].length;j++)
-      if(a[i][j] != null) t += a[i][j] * c[i][j];
+      if(a[i][j] != null && a[i][j] > 0) t += a[i][j] * c[i][j];
   return t;
+}
+
+/* Helper: add epsilon if degenerate, matching PDF rule "lowest cost unused cell" */
+function addEpsilonIfNeeded(costs, alloc, occ, steps, supHist, demHist){
+  const R = costs.length, C = costs[0].length;
+  const req = R + C - 1;
+  if(occ >= req) return { occ, added:false };
+  let best = { i:-1, j:-1, cost: Infinity };
+  for(let r=0;r<R;r++) for(let c=0;c<C;c++){
+    if(alloc[r][c] == null && costs[r][c] < best.cost){
+      best = { i:r, j:c, cost:costs[r][c] };
+    }
+  }
+  if(best.i === -1) return { occ, added:false };
+  alloc[best.i][best.j] = 0;
+  occ++;
+  steps.push({
+    title: `معالجة التدهور (Degeneracy): إضافة ε ≅ 0`,
+    desc: `عدد الحلول الأساسية الممكنة المستخرجة = ${occ-1} وهو أقل من (m+n-1 = ${req}). إذاً الحل متدهور (Degenerate). لتصحيحه نضيف قيمة وهمية (ε ≅ 0) في إحدى الخلايا غير المستخدمة ذات أقل تكلفة، وهي الخلية (S${best.i+1}, M${best.j+1}) بتكلفة ${best.cost}.`,
+    snap: cloneMat(alloc),
+    supHist: cloneHist(supHist),
+    demHist: cloneHist(demHist),
+    isEps: { i:best.i, j:best.j }
+  });
+  return { occ, added:true };
 }
 
 /* ================= 1) Northwest Corner ================= */
@@ -240,65 +323,47 @@ function solveNW(costs, sup, dem){
   const R = costs.length, C = costs[0].length;
   const alloc = Array.from({length:R}, () => Array(C).fill(null));
   const ss = [...sup], dd = [...dem];
+  const supHist = sup.map(v => [v]);
+  const demHist = dem.map(v => [v]);
   const steps = [];
   let i = 0, j = 0, occ = 0;
 
   while(i < R && j < C){
+    if(ss[i] === 0 && dd[j] === 0){ i++; j++; continue; }
     const s = ss[i], d = dd[j], cost = costs[i][j];
     const qty = Math.min(s, d);
-    if(qty > 0 || (s === 0 && d === 0)){
-      alloc[i][j] = qty;
-      occ++;
-      const snap = cloneMat(alloc);
-      let desc = `الخلية الحالية (F${i+1}, D${j+1}) بتكلفة ${cost}. العرض المتبقي = ${s}، الطلب المتبقي = ${d}. نخصص أصغر القيمتين = ${qty}.`;
-      if(s === 0 && d === 0 && !(i === R-1 && j === C-1)){
-        desc += ` استُنفد العرض والطلب معاً (حالة تدهور محتملة). نتحرك لليمين/الأسفل ونسجل خلية مشغولة.`;
-      } else if(ss[i] - qty === 0 && dd[j] - qty > 0){
-        desc += ` استُنفد عرض F${i+1}، ننتقل للأسفل.`;
-      } else if(dd[j] - qty === 0 && ss[i] - qty > 0){
-        desc += ` استُنفد طلب D${j+1}، ننتقل لليمين.`;
-      }
-      ss[i] -= qty; dd[j] -= qty;
-      if(ss[i] === 0 && dd[j] === 0){
-        steps.push({ title:`المرحلة ${steps.length+1}: تخصيص في (F${i+1}, D${j+1})`, desc, snap });
-        j++; if(j >= C && i < R-1){ i++; j = 0; } // safety
-        if(i < R && j < C && alloc[i][j] == null){
-          // if moved right beyond C or normal
-        }
-      } else if(ss[i] === 0){
-        steps.push({ title:`المرحلة ${steps.length+1}: تخصيص في (F${i+1}, D${j+1})`, desc, snap });
-        i++;
-      } else {
-        steps.push({ title:`المرحلة ${steps.length+1}: تخصيص في (F${i+1}, D${j+1})`, desc, snap });
-        j++;
-      }
-    } else {
+    if(qty <= 0){
       if(ss[i] === 0) i++; else j++;
+      continue;
     }
+
+    alloc[i][j] = qty;
+    occ++;
+    ss[i] -= qty; dd[j] -= qty;
+    supHist[i].push(ss[i]); demHist[j].push(dd[j]);
+
+    let desc = `نبدأ من الخلية العلوية اليسرى المتاحة (S${i+1}, M${j+1}) بتكلفة ${cost}. العرض المتبقي = ${s}، الطلب المتبقي = ${d} → نخصص أصغر القيمتين = ${qty}.`;
+    if(ss[i] === 0 && dd[j] === 0) desc += ` استُنفد العرض والطلب معاً.`;
+    else if(ss[i] === 0) desc += ` يُشطب عرض S${i+1} وننتقل للأسفل.`;
+    else desc += ` يُشطب طلب M${j+1} وننتقل لليمين.`;
+
+    steps.push({
+      title: `المرحلة ${steps.length+1}: تخصيص (S${i+1}, M${j+1}) = ${qty}`,
+      desc,
+      snap: cloneMat(alloc),
+      supHist: cloneHist(supHist),
+      demHist: cloneHist(demHist),
+      hl: { i, j }
+    });
+
+    if(ss[i] === 0 && dd[j] === 0){ i++; j++; }
+    else if(ss[i] === 0) i++;
+    else j++;
   }
 
-  // تحقق من التدهور (إضافة ε إذا لزم)
-  const req = R + C - 1;
-  if(occ < req){
-    let best = { i:-1, j:-1, cost: Infinity };
-    for(let r=0;r<R;r++) for(let c=0;c<C;c++){
-      if(alloc[r][c] == null && costs[r][c] < best.cost){
-        best = { i:r, j:c, cost:costs[r][c] };
-      }
-    }
-    if(best.i !== -1){
-      alloc[best.i][best.j] = 0;
-      occ++;
-      steps.push({
-        title: `معالجة التدهور: إضافة كمية وهمية ε=0`,
-        desc: `عدد الخلايا المشغولة (${occ-1}) أقل من المطلوب (m+n-1=${req}). نضيف ε=0 في أقل خلية غير مستخدمة وهي (F${best.i+1}, D${best.j+1}) بتكلفة ${best.cost}.`,
-        snap: cloneMat(alloc),
-        isEps: { i:best.i, j:best.j }
-      });
-    }
-  }
-
-  return { alloc, occ, steps, total: totalCost(alloc, costs) };
+  const eps = addEpsilonIfNeeded(costs, alloc, occ, steps, supHist, demHist);
+  occ = eps.occ;
+  return { alloc, occ, steps, total: totalCost(alloc, costs), supHist, demHist };
 }
 
 /* ================= 2) Least-Cost ================= */
@@ -306,6 +371,8 @@ function solveLC(costs, sup, dem){
   const R = costs.length, C = costs[0].length;
   const alloc = Array.from({length:R}, () => Array(C).fill(null));
   const ss = [...sup], dd = [...dem];
+  const supHist = sup.map(v => [v]);
+  const demHist = dem.map(v => [v]);
   const steps = [];
   let occ = 0;
 
@@ -320,38 +387,25 @@ function solveLC(costs, sup, dem){
     alloc[cell.i][cell.j] = qty;
     occ++;
     ss[cell.i] -= qty; dd[cell.j] -= qty;
+    supHist[cell.i].push(ss[cell.i]); demHist[cell.j].push(dd[cell.j]);
 
-    let desc = `أقل تكلفة متاحة حالياً هي (F${cell.i+1}, D${cell.j+1}) بتكلفة ${cell.cost}. العرض المتبقي = ${s}، الطلب المتبقي = ${d} → نخصص ${qty}.`;
-    if(ss[cell.i] === 0) desc += ` استُنفد عرض F${cell.i+1}.`;
-    if(dd[cell.j] === 0) desc += ` استُنفد طلب D${cell.j+1}.`;
+    let desc = `أقل تكلفة متاحة حالياً هي الخلية (S${cell.i+1}, M${cell.j+1}) بتكلفة ${cell.cost}. العرض المتبقي = ${s}، الطلب المتبقي = ${d} → نخصص ${qty}.`;
+    if(ss[cell.i] === 0) desc += ` يُشطب عرض S${cell.i+1}.`;
+    if(dd[cell.j] === 0) desc += ` يُشطب طلب M${cell.j+1}.`;
+
     steps.push({
-      title: `المرحلة ${steps.length+1}: أقل تكلفة (F${cell.i+1}, D${cell.j+1}) = ${cell.cost}`,
+      title: `المرحلة ${steps.length+1}: أقل تكلفة (S${cell.i+1}, M${cell.j+1}) = ${cell.cost}`,
       desc,
-      snap: cloneMat(alloc)
+      snap: cloneMat(alloc),
+      supHist: cloneHist(supHist),
+      demHist: cloneHist(demHist),
+      hl: { i:cell.i, j:cell.j }
     });
   }
 
-  const req = R + C - 1;
-  if(occ < req){
-    let best = { i:-1, j:-1, cost: Infinity };
-    for(let r=0;r<R;r++) for(let c=0;c<C;c++){
-      if(alloc[r][c] == null && costs[r][c] < best.cost){
-        best = { i:r, j:c, cost:costs[r][c] };
-      }
-    }
-    if(best.i !== -1){
-      alloc[best.i][best.j] = 0;
-      occ++;
-      steps.push({
-        title: `معالجة التدهور: إضافة كمية وهمية ε=0`,
-        desc: `عدد الخلايا المشغولة (${occ-1}) أقل من المطلوب (${req}). نضيف ε=0 في أقل خلية غير مستخدمة (F${best.i+1}, D${best.j+1}) بتكلفة ${best.cost}.`,
-        snap: cloneMat(alloc),
-        isEps: { i:best.i, j:best.j }
-      });
-    }
-  }
-
-  return { alloc, occ, steps, total: totalCost(alloc, costs) };
+  const eps = addEpsilonIfNeeded(costs, alloc, occ, steps, supHist, demHist);
+  occ = eps.occ;
+  return { alloc, occ, steps, total: totalCost(alloc, costs), supHist, demHist };
 }
 
 /* ================= 3) VAM ================= */
@@ -359,6 +413,8 @@ function solveVAM(costs, sup, dem){
   const R = costs.length, C = costs[0].length;
   const alloc = Array.from({length:R}, () => Array(C).fill(null));
   const ss = [...sup], dd = [...dem];
+  const supHist = sup.map(v => [v]);
+  const demHist = dem.map(v => [v]);
   const steps = [];
   let occ = 0, guard = 0;
 
@@ -406,84 +462,72 @@ function solveVAM(costs, sup, dem){
     alloc[i][j] = qty;
     occ++;
     ss[i] -= qty; dd[j] -= qty;
+    supHist[i].push(ss[i]); demHist[j].push(dd[j]);
 
-    const rpStr = rowPen.map((v,k) => ss[k] > 0 ? `${v}` : '-').join(' , ');
-    const cpStr = colPen.map((v,k) => dd[k] > 0 ? `${v}` : '-').join(' , ');
+    const rpStr = rowPen.map((v,k) => ss[k] > 0 ? v : '-').join(' , ');
+    const cpStr = colPen.map((v,k) => dd[k] > 0 ? v : '-').join(' , ');
 
-    let desc = `جزاءات الصفوف [${rpStr}] | جزاءات الأعمدة [${cpStr}]. أكبر جزاء = ${bestPen} في ${isRow ? 'الصف F'+(i+1) : 'العمود D'+(j+1)}. أقل تكلفة فيه هي (F${i+1}, D${j+1}) = ${minCost}. نخصص ${qty}.`;
-    if(ss[i] === 0) desc += ` استُنفد عرض F${i+1}.`;
-    if(dd[j] === 0) desc += ` استُنفد طلب D${j+1}.`;
+    let desc = `نحسب الفروق (الجزاءات) بين أقل تكلفتين في الصفوف والأعمدة المتاحة:<br>جزاءات الصفوف: [${rpStr}] | جزاءات الأعمدة: [${cpStr}].<br>أكبر جزاء = <b>${bestPen}</b> في ${isRow ? 'الصف S'+(i+1) : 'العمود M'+(j+1)}. أقل تكلفة فيه هي (S${i+1}, M${j+1}) = ${minCost}. العرض ${s} والطلب ${d} → نخصص ${qty}.`;
+    if(ss[i] === 0) desc += ` يُشطب عرض S${i+1}.`;
+    if(dd[j] === 0) desc += ` يُشطب طلب M${j+1}.`;
 
     steps.push({
-      title: `المرحلة ${steps.length+1}: فوغل — أكبر جزاء ${bestPen} → (F${i+1}, D${j+1})`,
+      title: `المرحلة ${steps.length+1}: فوغل — أكبر جزاء ${bestPen} → (S${i+1}, M${j+1}) = ${qty}`,
       desc,
-      snap: cloneMat(alloc)
+      snap: cloneMat(alloc),
+      supHist: cloneHist(supHist),
+      demHist: cloneHist(demHist),
+      hl: { i, j }
     });
   }
 
-  const req = R + C - 1;
-  if(occ < req){
-    let best = { i:-1, j:-1, cost: Infinity };
-    for(let r=0;r<R;r++) for(let c=0;c<C;c++){
-      if(alloc[r][c] == null && costs[r][c] < best.cost){
-        best = { i:r, j:c, cost:costs[r][c] };
-      }
-    }
-    if(best.i !== -1){
-      alloc[best.i][best.j] = 0;
-      occ++;
-      steps.push({
-        title: `معالجة التدهور: إضافة كمية وهمية ε=0`,
-        desc: `عدد الخلايا المشغولة (${occ-1}) أقل من المطلوب (${req}). نضيف ε=0 في أقل خلية غير مستخدمة (F${best.i+1}, D${best.j+1}) بتكلفة ${best.cost}.`,
-        snap: cloneMat(alloc),
-        isEps: { i:best.i, j:best.j }
-      });
-    }
-  }
-
-  return { alloc, occ, steps, total: totalCost(alloc, costs) };
+  const eps = addEpsilonIfNeeded(costs, alloc, occ, steps, supHist, demHist);
+  occ = eps.occ;
+  return { alloc, occ, steps, total: totalCost(alloc, costs), supHist, demHist };
 }
 
-/* ================= Rendering ================= */
-function renderTable(costs, sup, dem, alloc){
+/* ================= Rendering PDF-style ================= */
+function renderHist(arr){
+  return arr.map((v, idx) => {
+    if(idx === arr.length - 1){
+      return `<span class="h-curr ${v === 0 ? 'zero' : ''}">${v}</span>`;
+    }
+    return `<span class="h-prev">${v}</span>`;
+  }).join(' ');
+}
+
+function renderTable(costs, sup, dem, alloc, supHist, demHist, opts={}){
   const R = costs.length, C = costs[0].length;
-  let h = '<table><thead><tr><th>من / إلى</th>';
-  for(let j=0;j<C;j++) h += `<th>D${j+1}</th>`;
-  h += '<th>العرض</th></tr></thead><tbody>';
+  let h = '<div class="table-wrap"><table class="t-table"><thead><tr><th>From / To</th>';
+  for(let j=0;j<C;j++) h += `<th>M${j+1}</th>`;
+  h += '<th>Supply (العرض)</th></tr></thead><tbody>';
   for(let i=0;i<R;i++){
-    h += `<tr><th>F${i+1}</th>`;
+    h += `<tr><th>S${i+1}</th>`;
     for(let j=0;j<C;j++){
       const v = alloc[i][j];
-      const isEps = v === 0;
-      h += `<td class="${v != null ? (isEps ? 'eps' : 'alloc') : ''}">
-              <span class="cost">${costs[i][j]}</span>
-              <b>${v != null ? (v === 0 ? 'ε=0' : v) : '—'}</b>
+      let cls = '', disp = '/';
+      if(v !== null && v !== undefined){
+        if(v === 0){ cls='eps'; disp='ε ≅ 0'; }
+        else { cls='alloc'; disp = v; }
+      }
+      const isHl = opts.hl && opts.hl.i === i && opts.hl.j === j;
+      h += `<td class="${cls} ${isHl ? 'hl-cell' : ''}">
+              <div class="duo">
+                <span class="c-cost">${costs[i][j]}</span>
+                <span class="c-alloc">${disp}</span>
+              </div>
             </td>`;
     }
-    h += `<td>${sup[i]}</td></tr>`;
+    const hist = supHist ? supHist[i] : [sup[i]];
+    h += `<td class="hist-td">${renderHist(hist)}</td></tr>`;
   }
-  h += '<tr><th>الطلب</th>';
-  for(let j=0;j<C;j++) h += `<td>${dem[j]}</td>`;
-  h += '<td>—</td></tr></tbody></table>';
-  return h;
-}
-
-function renderMiniTable(costs, alloc, hlCell, epsCell){
-  const R = costs.length, C = costs[0].length;
-  let h = '<table class="mini-table"><thead><tr><th></th>';
-  for(let j=0;j<C;j++) h += `<th>D${j+1}</th>`;
-  h += '</tr></thead><tbody>';
-  for(let i=0;i<R;i++){
-    h += `<tr><th>F${i+1}</th>`;
-    for(let j=0;j<C;j++){
-      const v = alloc[i][j];
-      const isHl = hlCell && hlCell.i === i && hlCell.j === j;
-      const isEps = (epsCell && epsCell.i === i && epsCell.j === j) || v === 0;
-      h += `<td class="${isHl ? 'hl' : (isEps ? 'eps' : '')}">${v != null ? (v === 0 ? 'ε' : v) : ''}</td>`;
-    }
-    h += '</tr>';
+  h += '<tr><th>Demand (الطلب)</th>';
+  for(let j=0;j<C;j++){
+    const hist = demHist ? demHist[j] : [dem[j]];
+    h += `<td class="hist-td">${renderHist(hist)}</td>`;
   }
-  h += '</tbody></table>';
+  h += `<td class="hist-td"><b>${sup.reduce((a,b)=>a+b,0)}</b></td></tr>`;
+  h += '</tbody></table></div>';
   return h;
 }
 
@@ -493,18 +537,18 @@ function renderMethodResult(key, costs, sup, dem, res, isBest=false){
   const deg = res.occ < req;
   let h = `<div class="method-box">`;
   h += `<div class="method-title"><span>${METHODS[key]}</span><span>${isBest ? '🏆 الأفضل' : ''}</span></div>`;
-  h += renderTable(costs, sup, dem, res.alloc);
+  h += renderTable(costs, sup, dem, res.alloc, res.supHist, res.demHist, {});
   h += `<div class="summary ${deg ? 'deg' : ''} ${isBest ? 'best' : ''}">
-          <strong>إجمالي التكلفة الدنيا: ${res.total.toFixed(0)}</strong><br>
+          <strong>إجمالي التكلفة الدنيا (Min Z): ${res.total.toFixed(0)}$</strong><br>
           عدد الخلايا المشغولة: ${res.occ} / المطلوب (m+n-1): ${req}<br>
-          ${deg ? '⚠️ الحل متدهور (تمت إضافة ε=0)' : '✅ الحل أساسي ممكن غير متدهور'}
+          ${deg ? '⚠️ الحل متدهور (Degenerate) — تمت إضافة ε ≅ 0' : '✅ الحل أساسي ممكن غير متدهور'}
         </div>`;
   h += `<h3>خطوات الحل مرحلة بمرحلة:</h3>`;
-  res.steps.forEach((st, idx) => {
+  res.steps.forEach((st) => {
     h += `<div class="step-card">
             <div class="step-head">${st.title}</div>
             <div class="step-desc">${st.desc}</div>
-            ${renderMiniTable(costs, st.snap, null, st.isEps)}
+            ${renderTable(costs, sup, dem, st.snap, st.supHist, st.demHist, { hl: st.hl })}
           </div>`;
   });
   h += `</div>`;
@@ -548,11 +592,11 @@ function solveAll(){
     vam: solveVAM(data.costs, data.sup, data.dem)
   };
   const keys = ['nw', 'lc', 'vam'];
-  let minCost = Math.min(results.nw.total, results.lc.total, results.vam.total);
+  const minCost = Math.min(results.nw.total, results.lc.total, results.vam.total);
 
   let h = `<h2>مقارنة الطرق الثلاث</h2>
   <table class="comparison-table">
-    <thead><tr><th>الطريقة</th><th>إجمالي التكلفة</th><th>عدد الخلايا المشغولة</th><th>الحالة</th></tr></thead>
+    <thead><tr><th>الطريقة</th><th>إجمالي التكلفة ($)</th><th>عدد الخلايا المشغولة</th><th>الحالة</th></tr></thead>
     <tbody>`;
   keys.forEach(k => {
     const win = results[k].total === minCost;
@@ -560,8 +604,8 @@ function solveAll(){
     h += `<tr class="${win ? 'win' : ''}">
             <td>${METHODS[k]}</td>
             <td>${results[k].total.toFixed(0)} ${win ? '🏆' : ''}</td>
-            <td>${results[k].occ}</td>
-            <td>${deg ? 'متدهور' : 'غير متدهور'}</td>
+            <td>${results[k].occ} / ${data.R + data.C - 1}</td>
+            <td>${deg ? 'متدهور (ε)' : 'غير متدهور'}</td>
           </tr>`;
   });
   h += `</tbody></table>`;
@@ -575,7 +619,7 @@ function solveAll(){
   document.getElementById('pdfRow').style.display = 'block';
 }
 
-/* ================= PDF / Print ================= */
+/* ================= PDF Export ================= */
 function exportPDF(){
   if(!lastSolvedData) return;
   const { data, results, keys } = lastSolvedData;
@@ -583,36 +627,34 @@ function exportPDF(){
   const totalSup = sup.reduce((a,b)=>a+b,0);
   const totalDem = dem.reduce((a,b)=>a+b,0);
 
-  // Page 1: Question
   let printHTML = `
-    <div style="text-align:center;margin-bottom:16px">
-      <h1 style="margin:0;color:#1e3a5f">الأساليب الكمية في إدارة الأعمال (QSB)</h1>
-      <h2 style="margin:6px 0;color:#444">حل مشكلة النقل (Transportation Model)</h2>
+    <div style="text-align:center;margin-bottom:14px">
+      <h1 style="margin:0;color:#1e3a5f;font-size:20px">Questions on Transportation Models</h1>
+      <h2 style="margin:6px 0;color:#444;font-size:16px">حل مشكلة النقل (Transportation Problem)</h2>
     </div>
-    <h3>أولاً: نص السؤال والمعطيات</h3>
-    <p>أوجد الحل الأساسي الممكن الأولي وإجمالي تكلفة النقل الدنيا لمشكلة النقل المتوازنة التالية:</p>
-    <table>
-      <thead><tr><th>من / إلى</th>${Array.from({length:C},(_,j)=>`<th>D${j+1}</th>`).join('')}<th>العرض</th></tr></thead>
+    <h3 style="color:#1e3a5f">أولاً: نص السؤال والمعطيات</h3>
+    <p>استخدم طرق النقل لإيجاد الحل الأساسي الممكن الأولي (Basic Feasible Solution) وإجمالي تكلفة النقل الدنيا لمشكلة النقل التالية:</p>
+    <table class="t-table" style="margin:10px 0">
+      <thead><tr><th>From / To</th>${Array.from({length:C},(_,j)=>`<th>M${j+1}</th>`).join('')}<th>Supply (العرض)</th></tr></thead>
       <tbody>
-        ${Array.from({length:R},(_,i)=>`<tr><th>F${i+1}</th>${Array.from({length:C},(_,j)=>`<td>${costs[i][j]}</td>`).join('')}<td>${sup[i]}</td></tr>`).join('')}
-        <tr><th>الطلب</th>${dem.map(d=>`<td>${d}</td>`).join('')}<td><b>${totalSup}</b></td></tr>
+        ${Array.from({length:R},(_,i)=>`<tr><th>S${i+1}</th>${Array.from({length:C},(_,j)=>`<td>${costs[i][j]}</td>`).join('')}<td>${sup[i]}</td></tr>`).join('')}
+        <tr><th>Demand (الطلب)</th>${dem.map(d=>`<td>${d}</td>`).join('')}<td><b>${totalSup}</b></td></tr>
       </tbody>
     </table>
-    <p><b>مجموع العرض:</b> ${totalSup} | <b>مجموع الطلب:</b> ${totalDem} → ${totalSup===totalDem ? '✅ مشكلة متوازنة' : '⚠️ غير متوازنة'}</p>
+    <p><b>مجموع العرض:</b> ${totalSup} | <b>مجموع الطلب:</b> ${totalDem} → ${totalSup===totalDem ? '✅ مشكلة متوازنة (Balanced)' : '⚠️ غير متوازنة'}</p>
     <p><b>الطرق المطلوبة:</b> ${keys.map(k=>METHODS[k]).join(' ، ')}</p>
     <div class="page-break"></div>
   `;
 
-  // Page 2+: Solutions
   printHTML += `<h2 style="color:#1e3a5f;border-bottom:2px solid #1e3a5f;padding-bottom:6px">ثانياً: الحل التفصيلي خطوة بخطوة</h2>`;
 
   if(keys.length > 1){
-    let minCost = Math.min(...keys.map(k => results[k].total));
+    const minCost = Math.min(...keys.map(k => results[k].total));
     printHTML += `<h3>مقارنة سريعة بين الطرق</h3>
-    <table>
-      <thead><tr><th>الطريقة</th><th>إجمالي التكلفة</th><th>عدد الخلايا المشغولة</th></tr></thead>
+    <table class="comparison-table">
+      <thead><tr><th>الطريقة</th><th>إجمالي التكلفة ($)</th><th>عدد الخلايا المشغولة</th></tr></thead>
       <tbody>
-        ${keys.map(k => `<tr style="${results[k].total===minCost?'background:#d1e7dd;font-weight:bold':''}">
+        ${keys.map(k => `<tr class="${results[k].total===minCost?'win':''}">
           <td>${METHODS[k]}</td><td>${results[k].total.toFixed(0)}</td><td>${results[k].occ} / ${R+C-1}</td>
         </tr>`).join('')}
       </tbody>
@@ -626,16 +668,16 @@ function exportPDF(){
     printHTML += `
       <div class="method-box">
         <div class="method-title"><span>${METHODS[k]}</span></div>
-        ${renderTable(costs, sup, dem, res.alloc)}
+        ${renderTable(costs, sup, dem, res.alloc, res.supHist, res.demHist, {})}
         <div class="summary ${deg ? 'deg' : ''}">
-          <b>إجمالي التكلفة: ${res.total.toFixed(0)}</b> | الخلايا المشغولة: ${res.occ} / ${req} | ${deg ? 'متدهور (مع ε)' : 'غير متدهور'}
+          <b>إجمالي التكلفة (Min Z): ${res.total.toFixed(0)}$</b> | الخلايا المشغولة: ${res.occ} / ${req} | ${deg ? 'متدهور (ε ≅ 0)' : 'غير متدهور'}
         </div>
         <h3>الخطوات:</h3>
         ${res.steps.map(st => `
           <div class="step-card">
             <div class="step-head">${st.title}</div>
             <div class="step-desc">${st.desc}</div>
-            ${renderMiniTable(costs, st.snap, null, st.isEps)}
+            ${renderTable(costs, sup, dem, st.snap, st.supHist, st.demHist, { hl: st.hl })}
           </div>
         `).join('')}
       </div>
