@@ -44,7 +44,7 @@ button.o.danger{color:#b02a37;border-color:#b02a37}
 .method-label{font-size:13px;font-weight:bold;color:var(--primary);margin-top:6px}
 
 /* Tables */
-.table-wrap{overflow-x:auto;margin:8px 0}
+.table-wrap{overflow-x:auto;margin:8px 0;padding:6px 2px}
 table.t-table{width:100%;border-collapse:collapse;background:#fff;font-size:12px;min-width:max-content}
 table.t-table th, table.t-table td{border:1px solid #8a99ad;padding:4px 5px;text-align:center;vertical-align:middle}
 table.t-table th{background:#e8eef5;color:#1e3a5f;font-size:11px;font-weight:bold}
@@ -61,22 +61,75 @@ td.hist-td{background:#f8fafc;font-size:10px;line-height:1.4;max-width:95px;whit
 .h-curr{font-weight:bold;color:#0d6efd;margin:0 1px}
 .h-curr.zero{color:#dc3545}
 
-/* Assignment matrix styles */
-table.a-table{width:100%;border-collapse:collapse;background:#fff;font-size:13px;min-width:max-content}
-table.a-table th, table.a-table td{border:1px solid #8a99ad;padding:7px 8px;text-align:center;position:relative}
-table.a-table th{background:#e8eef5;color:#1e3a5f}
+/* Assignment matrix styles + DRAWN LINES */
+table.a-table{
+  width:100%;border-collapse:collapse;background:#fff;font-size:13px;min-width:max-content;
+  position:relative;
+}
+table.a-table th, table.a-table td{
+  border:1px solid #8a99ad;padding:8px 10px;text-align:center;position:relative;
+}
+table.a-table th{background:#e8eef5;color:#1e3a5f;font-weight:bold}
 table.a-table td.zero-cell{color:#0f5132;font-weight:bold;background:#f0fdf4}
-table.a-table td.cov-h{background:#fff1f2}
-table.a-table td.cov-v{background:#eff6ff}
-table.a-table td.cov-hv{background:#fef3c7}
-table.a-table td.intersect{box-shadow:inset 0 0 0 2px #ef4444}
+
+/* Subtle shading + ACTUAL dashed lines */
+table.a-table th.has-h-line, table.a-table td.has-h-line{
+  background-image: linear-gradient(rgba(220,38,38,.06), rgba(220,38,38,.06));
+}
+table.a-table th.has-v-line, table.a-table td.has-v-line{
+  background-image: linear-gradient(rgba(37,99,235,.06), rgba(37,99,235,.06));
+}
+table.a-table th.has-h-line.has-v-line, table.a-table td.has-h-line.has-v-line{
+  background-image: linear-gradient(rgba(245,158,11,.14), rgba(245,158,11,.14));
+}
+
+/* Horizontal dashed red line across row */
+table.a-table .has-h-line::after{
+  content:'';
+  position:absolute;
+  left:-3px; right:-3px;
+  top:50%;
+  height:0;
+  border-top: 2.5px dashed #dc2626;
+  transform: translateY(-50%);
+  z-index: 6;
+  pointer-events: none;
+}
+/* Vertical dashed blue line across column */
+table.a-table .has-v-line::before{
+  content:'';
+  position:absolute;
+  top:-3px; bottom:-3px;
+  left:50%;
+  width:0;
+  border-left: 2.5px dashed #2563eb;
+  transform: translateX(-50%);
+  z-index: 6;
+  pointer-events: none;
+}
+/* Ensure table cells keep text readable above background but lines cross numbers nicely */
+table.a-table td, table.a-table th{ overflow: visible; }
+
 table.a-table td.theta-cell{background:#fde68a !important;font-weight:bold;outline:2px solid #d97706;outline-offset:-2px}
 table.a-table td.assigned{background:#dcfce7;font-weight:bold}
-.circle-zero{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border:2px solid #0f5132;border-radius:50%;background:#fff;font-weight:bold;color:#0f5132}
-.cross-zero{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;color:#94a3b8;font-weight:bold;position:relative}
-.line-legend{font-size:12px;color:#444;margin:4px 0;background:#f8fafc;padding:6px 8px;border-radius:6px;border:1px dashed #cbd5e1}
-.line-tag-h{display:inline-block;background:#fee2e2;color:#991b1b;padding:1px 6px;border-radius:4px;font-size:11px;margin:2px;font-weight:bold}
-.line-tag-v{display:inline-block;background:#dbeafe;color:#1e40af;padding:1px 6px;border-radius:4px;font-size:11px;margin:2px;font-weight:bold}
+table.a-table td.assigned.has-h-line::after{ display:none; }
+table.a-table td.assigned.has-v-line::before{ display:none; }
+
+.circle-zero{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:28px;height:28px;border:2px solid #0f5132;border-radius:50%;
+  background:#fff;font-weight:bold;color:#0f5132;position:relative;z-index:7;
+}
+.cross-zero{color:#94a3b8;font-weight:bold;}
+
+.line-legend{
+  font-size:12px;color:#333;margin:6px 0;background:#f8fafc;padding:7px 9px;
+  border-radius:8px;border:1px dashed #94a3b8;display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+}
+.line-tag-h{display:inline-flex;align-items:center;gap:5px;background:#fee2e2;color:#991b1b;padding:2px 8px;border-radius:5px;font-size:11px;font-weight:bold}
+.line-tag-v{display:inline-flex;align-items:center;gap:5px;background:#dbeafe;color:#1e40af;padding:2px 8px;border-radius:5px;font-size:11px;font-weight:bold}
+.dash-sample-h{display:inline-block;width:18px;height:0;border-top:2.5px dashed #dc2626}
+.dash-sample-v{display:inline-block;width:0;height:14px;border-left:2.5px dashed #2563eb}
 
 .summary{background:#e8f5e9;border:1px solid #a5d6a7;border-radius:10px;padding:12px;margin:10px 0;font-size:13px}
 .summary.deg{background:#fff3e0;border-color:#ffcc80}
@@ -93,6 +146,7 @@ table.a-table td.assigned{background:#dcfce7;font-weight:bold}
 
 #printArea{display:none}
 @media print{
+  *{ -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
   body{background:#fff;font-size:11px}
   header,.container{display:none !important}
   #printArea{display:block !important}
@@ -105,6 +159,7 @@ table.a-table td.assigned{background:#dcfce7;font-weight:bold}
   .duo{min-height:18px;gap:2px}
   .c-cost{font-size:8.5px;padding:1px 2px}
   .c-alloc{font-size:10.5px}
+  table.a-table th, table.a-table td{padding:6px 8px}
 }
 </style>
 </head>
@@ -116,7 +171,7 @@ table.a-table td.assigned{background:#dcfce7;font-weight:bold}
   <div id="home" class="screen on">
     <div class="topics">
       <div class="card" onclick="open_('transport')"><h3>🚚 نماذج النقل (Transportation)</h3><p>الركن الشمالي الغربي • أقل تكلفة • فوغل VAM — تقليل التكاليف</p></div>
-      <div class="card" onclick="open_('assignment')"><h3>👷 نماذج التخصيص (Assignment — Hungarian)</h3><p>الطريقة المجرية خطوة بخطوة • تقليل / تعظيم • تغطية الأصفار والخطوط</p></div>
+      <div class="card" onclick="open_('assignment')"><h3>👷 نماذج التخصيص (Assignment — Hungarian)</h3><p>الطريقة المجرية خطوة بخطوة • رسم خطوط التغطية • تقليل / تعظيم</p></div>
       <div class="card dis"><h3>🕸️ CPM / PERT</h3><p>قريباً</p></div>
       <div class="card dis"><h3>📈 البرمجة الخطية</h3><p>قريباً</p></div>
       <div class="card dis"><h3>🎲 تحليل القرار</h3><p>قريباً</p></div>
@@ -223,9 +278,7 @@ function escapeHtml(s){
   return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 function rowLabel(i){
-  // A, B, C...
-  let s = '';
-  i++;
+  let s = ''; i++;
   while(i > 0){
     let r = (i - 1) % 26;
     s = String.fromCharCode(65 + r) + s;
@@ -242,7 +295,6 @@ const T_METHODS = {
 };
 const T_STORAGE_KEY = 'qsb_transport_examples_v2';
 let tLastSolvedData = null;
-let tLastSaved = { costs:null, sup:null, dem:null, R:3, C:4 };
 
 function tReadGridData(){
   const sEls = document.querySelectorAll('#tGrid .ss');
@@ -534,7 +586,6 @@ function aUpdateTitle(){
 }
 
 function aReadGridData(){
-  const rEls = document.querySelectorAll('#aGrid .arow-count');
   const R = parseInt(document.getElementById('aR').value, 10) || 0;
   const C = parseInt(document.getElementById('aC').value, 10) || 0;
   if(!R || !C) return null;
@@ -631,24 +682,7 @@ function aDeleteSavedExample(id){
 }
 
 /* ===== Hungarian Algorithm Core ===== */
-function aMinimizeMatrix(mat, n){
-  // Row reduction
-  const rowRed = mat.map(row => {
-    const m = Math.min(...row);
-    return row.map(v => v - m);
-  });
-  // Col reduction
-  const colRed = Array.from({length:n}, () => Array(n).fill(0));
-  for(let j=0;j<n;j++){
-    let m = Infinity;
-    for(let i=0;i<n;i++) if(rowRed[i][j] < m) m = rowRed[i][j];
-    for(let i=0;i<n;i++) colRed[i][j] = rowRed[i][j] - m;
-  }
-  return { rowRed, colRed };
-}
-
 function aCoverZeros(matrix, n){
-  // Find maximum matching of zeros (Kuhn)
   const matchCol = Array(n).fill(-1);
   const matchRow = Array(n).fill(-1);
   function dfs(u, vis){
@@ -656,19 +690,14 @@ function aCoverZeros(matrix, n){
       if(matrix[u][v] === 0 && !vis[v]){
         vis[v] = true;
         if(matchCol[v] === -1 || dfs(matchCol[v], vis)){
-          matchCol[v] = u;
-          matchRow[u] = v;
-          return true;
+          matchCol[v] = u; matchRow[u] = v; return true;
         }
       }
     }
     return false;
   }
-  let matching = 0;
-  for(let u=0;u<n;u++){
-    if(dfs(u, Array(n).fill(false))) matching++;
-  }
-  // Mark alternating reachable rows/cols from unmatched rows
+  for(let u=0;u<n;u++) dfs(u, Array(n).fill(false));
+
   const markedRow = Array(n).fill(false);
   const markedCol = Array(n).fill(false);
   for(let i=0;i<n;i++) if(matchRow[i] === -1) markedRow[i] = true;
@@ -697,7 +726,6 @@ function aCoverZeros(matrix, n){
 }
 
 function aFindOptimalAssignment(matrix, n){
-  // Backtracking with MRV heuristic (prioritizes rows with single zero - One-to-One principle)
   const assign = Array(n).fill(-1);
   const usedCol = Array(n).fill(false);
   function bt(depth){
@@ -712,58 +740,66 @@ function aFindOptimalAssignment(matrix, n){
     if(bestRow === -1 || bestCnt === 0) return false;
     for(let j=0;j<n;j++){
       if(!usedCol[j] && matrix[bestRow][j] === 0){
-        usedCol[j] = true;
-        assign[bestRow] = j;
+        usedCol[j] = true; assign[bestRow] = j;
         if(bt(depth+1)) return true;
-        assign[bestRow] = -1;
-        usedCol[j] = false;
+        assign[bestRow] = -1; usedCol[j] = false;
       }
     }
     return false;
   }
-  if(bt(0)) return assign;
-  return null;
+  return bt(0) ? assign : null;
 }
 
-/* Render Assignment Matrix */
+/* Render Assignment Matrix WITH ACTUAL DASHED LINES */
 function aRenderMatrixTable(matrix, origN, Rorig, Corig, opts={}){
   const N = matrix.length;
-  let h = '<div class="table-wrap"><table class="a-table"><thead><tr><th></th>';
-  for(let j=0;j<N;j++) h += `<th>M${j+1}${j>=Corig?' (وهمي)':''}</th>`;
+  const hSet = new Set(opts.hLines || []);
+  const vSet = new Set(opts.vLines || []);
+  const theta = opts.theta;
+  const assign = opts.assign;
+
+  let h = '<div class="table-wrap"><table class="a-table"><thead><tr>';
+  let topLeftCls = hSet.has(-1) ? '' : ''; // header corner
+  h += `<th class="${hSet.size ? '' : ''}"></th>`;
+  for(let j=0;j<N;j++){
+    const cls = [];
+    if(hSet.size === 0 && vSet.size === 0){}
+    if(vSet.has(j)) cls.push('has-v-line');
+    // if a horizontal line is on the header? Not typical; rows are data rows 0..N-1.
+    h += `<th class="${cls.join(' ')}">M${j+1}${j>=Corig?' (وهمي)':''}</th>`;
+  }
   h += '</tr></thead><tbody>';
   for(let i=0;i<N;i++){
-    h += `<tr><th>${rowLabel(i)}${i>=Rorig?' (وهمي)':''}</th>`;
+    const rowCls = [];
+    if(hSet.has(i)) rowCls.push('has-h-line');
+    h += `<tr><th class="${rowCls.join(' ')}">${rowLabel(i)}${i>=Rorig?' (وهمي)':''}</th>`;
     for(let j=0;j<N;j++){
       const v = matrix[i][j];
       let cls = [];
       if(v === 0) cls.push('zero-cell');
-      const covH = opts.hLines && opts.hLines.includes(i);
-      const covV = opts.vLines && opts.vLines.includes(j);
-      if(covH) cls.push('cov-h');
-      if(covV) cls.push('cov-v');
-      if(covH && covV) cls.push('cov-hv');
-      if(opts.intersect && covH && covV) cls.push('intersect');
-      if(opts.theta && opts.theta.i === i && opts.theta.j === j) cls.push('theta-cell');
-      
+      if(hSet.has(i)) cls.push('has-h-line');
+      if(vSet.has(j)) cls.push('has-v-line');
+      if(hSet.has(i) && vSet.has(j)) cls.push('intersect-cell');
+      if(theta && theta.i === i && theta.j === j) cls.push('theta-cell');
+
       let content = v;
-      if(opts.assign && opts.assign[i] === j){
+      if(assign && assign[i] === j){
         cls.push('assigned');
         content = `<span class="circle-zero">${v}</span>`;
-      } else if(opts.cross && opts.cross.some(c => c.i===i && c.j===j)){
-        content = `<span class="cross-zero">${v}</span>`;
       }
       h += `<td class="${cls.join(' ')}">${content}</td>`;
     }
     h += '</tr>';
   }
   h += '</tbody></table></div>';
+
   if(opts.hLines || opts.vLines){
-    let lh = opts.hLines.map(i => rowLabel(i)).join(', ');
-    let lv = opts.vLines.map(j => 'M'+(j+1)).join(', ');
+    const lh = (opts.hLines || []).map(i => rowLabel(i)).join(' , ');
+    const lv = (opts.vLines || []).map(j => 'M'+(j+1)).join(' , ');
     h += `<div class="line-legend">
-      ${opts.hLines.length ? `<span class="line-tag-h">خط أفقي: ${lh}</span>` : ''}
-      ${opts.vLines.length ? `<span class="line-tag-v">خط عمودي: ${lv}</span>` : ''}
-      <span> — عدد الخطوط = <b>${(opts.hLines.length + opts.vLines.length)}</b></span>
+      ${opts.hLines && opts.hLines.length ? `<span class="line-tag-h"><span class="dash-sample-h"></span> خط أفقي: ${lh}</span>` : ''}
+      ${opts.vLines && opts.vLines.length ? `<span class="line-tag-v"><span class="dash-sample-v"></span> خط عمودي: ${lv}</span>` : ''}
+      <span>عدد الخطوط = <b>${(opts.hLines?opts.hLines.length:0) + (opts.vLines?opts.vLines.length:0)}</b></span>
     </div>`;
   }
   return h;
@@ -778,25 +814,22 @@ function aSolve(){
   const maxMode = aIsMax();
   const steps = [];
 
-  // Build padded matrix
   const origMat = Array.from({length:N}, (_,i) =>
     Array.from({length:N}, (_,j) => (i < Rorig && j < Corig) ? data.costs[i][j] : 0)
   );
 
-  // Step 1: Balance check
+  // Step 1
   let step1Desc = `عدد الصفوف (n = ${Rorig}) ${Rorig===Corig?'يساوي':'لا يساوي'} عدد الأعمدة (m = ${Corig}). `;
-  if(Rorig === Corig){
-    step1Desc += `إذاً المشكلة متوازنة (Balanced) ولا حاجة لإضافة صفوف/أعمدة وهمية.`;
-  } else {
-    step1Desc += `لجعل المشكلة متوازنة نضيف ${Rorig<Corig?'صفوف':'أعمدة'} وهمية بقيمة (0) حتى يصبح الحجم ${N}×${N}.`;
-  }
+  step1Desc += (Rorig === Corig)
+    ? `إذاً المشكلة متوازنة (Balanced) ولا حاجة لإضافة صفوف/أعمدة وهمية.`
+    : `لجعل المشكلة متوازنة نضيف ${Rorig<Corig?'صفوف':'أعمدة'} وهمية بقيمة (0) حتى يصبح الحجم ${N}×${N}.`;
   steps.push({
     title: 'Step 1: التحقق من التوازن (Balance Check)',
     desc: step1Desc,
     tableHtml: aRenderMatrixTable(origMat, N, Rorig, Corig, {})
   });
 
-  // Prepare minimization matrix
+  // Max -> Min conversion
   let workMat;
   let maxElem = 0;
   if(maxMode){
@@ -804,14 +837,14 @@ function aSolve(){
     workMat = origMat.map(row => row.map(v => maxElem - v));
     steps.push({
       title: 'تحويل مشكلة التعظيم إلى تقليل (Max → Min)',
-      desc: `في حالة التعظيم، نحوّل مصفوفة الأرباح إلى تكاليف فرصة بديلة بطرح كل قيمة من أكبر قيمة في المصفوفة (${maxElem}). الآن نطبق خطوات هنجاري للتقليل.`,
+      desc: `نحوّل مصفوفة الأرباح إلى تكاليف فرصة بديلة بطرح كل قيمة من أكبر قيمة في المصفوفة (${maxElem}). ثم نطبق خطوات هنجاري للتقليل.`,
       tableHtml: aRenderMatrixTable(workMat, N, Rorig, Corig, {})
     });
   } else {
     workMat = origMat.map(r => [...r]);
   }
 
-  // Step 2-i: Row reduction
+  // Step 2-i Row reduction
   const rowReduced = workMat.map(row => {
     const m = Math.min(...row);
     return row.map(v => v - m);
@@ -822,7 +855,7 @@ function aSolve(){
     tableHtml: aRenderMatrixTable(rowReduced, N, Rorig, Corig, {})
   });
 
-  // Step 2-ii: Column reduction
+  // Step 2-ii Column reduction
   const colReduced = Array.from({length:N}, () => Array(N).fill(0));
   for(let j=0;j<N;j++){
     let m = Infinity;
@@ -842,12 +875,11 @@ function aSolve(){
 
   steps.push({
     title: `Step 3: تغطية الأصفار بأقل عدد من الخطوط (التكرار ${iter})`,
-    desc: `نرسم أقل عدد ممكن من الخطوط الأفقية والعمودية لتغطية جميع الأصفار. عدد الخطوط = ${cover.count}، والمطلوب = ${N}.`,
+    desc: `نرسم أقل عدد ممكن من الخطوط الأفقية (حمراء متقطعة) والعمودية (زرقاء متقطعة) لتغطية جميع الأصفار. عدد الخطوط = ${cover.count}، والمطلوب = ${N}.`,
     tableHtml: aRenderMatrixTable(current, N, Rorig, Corig, { hLines: cover.hLines, vLines: cover.vLines })
   });
 
   while(cover.count < N){
-    // Find smallest uncovered
     let theta = Infinity, ti = -1, tj = -1;
     for(let i=0;i<N;i++){
       if(cover.hLines.includes(i)) continue;
@@ -858,7 +890,6 @@ function aSolve(){
     }
     if(theta === Infinity) break;
 
-    // Apply Step 4 modification
     const nextMat = Array.from({length:N}, () => Array(N).fill(0));
     for(let i=0;i<N;i++){
       const inH = cover.hLines.includes(i);
@@ -872,8 +903,10 @@ function aSolve(){
 
     steps.push({
       title: `Step 4: تعديل المصفوفة — أصغر قيمة غير مغطاة (θ = ${theta})`,
-      desc: `بما أن عدد الخطوط (${cover.count}) ≠ عدد الصفوف/الأعمدة (${N})، نختار أصغر قيمة غير مغطاة وهي (θ = ${theta}) في الخلية (${rowLabel(ti)}, M${tj+1}). نطرحها من جميع الخلايا غير المغطاة، ونضيفها إلى الخلايا الواقعة عند تقاطع خطين.`,
-      tableHtml: aRenderMatrixTable(current, N, Rorig, Corig, { hLines: cover.hLines, vLines: cover.vLines, theta: {i:ti, j:tj} }) + '<div style="text-align:center;color:#1e3a5f;font-weight:bold;margin:4px">⬇ بعد التعديل ⬇</div>' + aRenderMatrixTable(nextMat, N, Rorig, Corig, {})
+      desc: `عدد الخطوط (${cover.count}) ≠ عدد الصفوف/الأعمدة (${N}). نختار أصغر قيمة غير مغطاة (θ = ${theta}) في الخلية (${rowLabel(ti)}, M${tj+1}). نطرحها من جميع الخلايا غير المغطاة، ونضيفها إلى الخلايا الواقعة عند تقاطع خطين.`,
+      tableHtml: aRenderMatrixTable(current, N, Rorig, Corig, { hLines: cover.hLines, vLines: cover.vLines, theta: {i:ti, j:tj} })
+        + '<div style="text-align:center;color:#1e3a5f;font-weight:bold;margin:6px">⬇ بعد التعديل ⬇</div>'
+        + aRenderMatrixTable(nextMat, N, Rorig, Corig, {})
     });
 
     current = nextMat;
@@ -887,35 +920,32 @@ function aSolve(){
     });
   }
 
-  // Step 5: Optimal Assignment
+  // Step 5
   const assign = aFindOptimalAssignment(current, N);
   if(!assign){
     document.getElementById('aResult').innerHTML = '<div class="summary deg">⚠️ تعذر إيجاد تخصيص كامل.</div>';
     return;
   }
 
-  // Calculate total from original/padded matrix
   let totalVal = 0;
   const pairs = [];
-  const crossList = [];
   for(let i=0;i<N;i++){
     const j = assign[i];
     if(i < Rorig && j < Corig){
       totalVal += maxMode ? origMat[i][j] : data.costs[i][j];
       pairs.push(`${rowLabel(i)} → M${j+1}`);
     } else {
-      pairs.push(`${rowLabel(i)}${i>=Rorig?'(وهمي)':''} → M${j+1}${j>=Corig?'(وهمي)':''} (بدون تكلفة)`);
+      pairs.push(`${rowLabel(i)}${i>=Rorig?'(وهمي)':''} → M${j+1}${j>=Corig?'(وهمي)':''}`);
     }
   }
-
   const pairsStr = pairs.join(' ، ');
+
   steps.push({
     title: 'Step 5: التخصيص الأمثل وفق مبدأ واحد لواحد (One-to-One)',
-    desc: `نبدأ بالصفوف التي تحتوي على صفر واحد فقط، ثم نكمل لباقي الصفوف مع مراعاة عدم تكرار العمود. النتيجة: <b>${pairsStr}</b>.<br><b>${maxMode?'إجمالي الربح الأقصى (Max Z)':'إجمالي التكلفة الدنيا (Min Z)'} = ${totalVal}</b>`,
+    desc: `نبدأ بالصفوف التي تحتوي على صفر واحد فقط، ثم نكمل للباقي مع عدم تكرار العمود. النتيجة: <b>${pairsStr}</b>.<br><b>${maxMode?'إجمالي الربح الأقصى (Max Z)':'إجمالي التكلفة الدنيا (Min Z)'} = ${totalVal}</b>`,
     tableHtml: aRenderMatrixTable(current, N, Rorig, Corig, { assign })
   });
 
-  // Build output HTML
   let h = `<div class="method-box">
     <div class="method-title"><span>الطريقة المجرية (Hungarian Method) — ${maxMode?'تعظيم (Max)':'تقليل (Min)'}</span></div>
     <div class="summary best">
