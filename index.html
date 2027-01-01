@@ -94,7 +94,7 @@ table.a-table td.assigned.has-h-line::after{display:none}table.a-table td.assign
 .net-result-lines{direction:ltr;text-align:left;font-size:14px;line-height:1.8;font-weight:bold;color:#111;margin-top:8px}
 .net-result-lines div{margin:3px 0}
 
-/* Simplex input responsive on mobile (wrap) */
+/* Simplex */
 .simplex-std{background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px;margin:8px 0;font-family:"Cambria Math",Georgia,serif;font-size:14px;line-height:1.7;overflow-x:auto}
 .simplex-std .eq{margin:2px 0;white-space:nowrap}
 table.s-table{width:100%;border-collapse:collapse;background:#fff;font-size:13px;min-width:max-content;margin:8px 0;border:1.5px solid #333}
@@ -119,7 +119,6 @@ table.s-table th.pivot-col{background:#bae6fd}
 .simplex-row input[type=text],.simplex-row input[type=number],.simplex-row select{padding:5px 4px;border:1px solid var(--border);border-radius:6px;font-size:13px;text-align:center;width:50px}
 .simplex-row select.op{width:52px}
 .simplex-row .plus{font-weight:bold;color:#555;margin:0;font-size:12px}
-.simplex-row .rhs-lbl{font-weight:bold;font-size:12px;color:var(--primary);margin:0 2px}
 
 #printArea{display:none}
 @media print{
@@ -695,8 +694,8 @@ function nExportPDF(){
   document.getElementById('printArea').innerHTML=h;window.print();
 }
 
-/* ===== 4) SIMPLEX (Book Convention: Example 1.14 & Q1-3) ===== */
-const S_KEY='qsb_simplex_v3';let sLast=null;
+/* ===== 4) SIMPLEX ===== */
+const S_KEY='qsb_simplex_v4';let sLast=null;
 function gcd(a,b){a=a<0n?-a:a;b=b<0n?-b:b;while(b){const t=a%b;a=b;b=t;}return a||1n;}
 class Frac{
   constructor(n=0n,d=1n){if(typeof n==='number')n=BigInt(n);if(typeof d==='number')d=BigInt(d);if(d===0n)throw new Error('div0');if(d<0n){n=-n;d=-d;}const g=gcd(n,d);this.n=n/g;this.d=d/g;}
@@ -722,12 +721,13 @@ function parseFrac(str){
   return new Frac(num,den);
 }
 function fmtFrac(f,useDec){
+  if(!f)return '0';
   if(f.n===0n)return '0';
   if(useDec){let val=f.toNum();let s=val.toFixed(4).replace(/0+$/,'').replace(/\.$/,'');if(s==='-0')s='0';return s;}
   if(f.d===1n)return f.n.toString();
   return `${f.n}/${f.d}`;
 }
-function sOnTypeChange(){sClear();} // لا يمسح القيم المدخلة
+function sOnTypeChange(){sClear();}
 function sOnDimChange(){sClear();sBuildInputs();}
 function sClear(){document.getElementById('sResult').innerHTML='';document.getElementById('sPdfRow').style.display='none';sLast=null;}
 function sReadProblemRaw(){
@@ -768,7 +768,7 @@ function sBuildInputs(){
     let opDef=(old&&old.ops&&old.ops[i])?old.ops[i]:'<=';
     ch+=`<select class="s-op op" data-i="${i}" onchange="sClear()"><option value="<=" ${opDef==='<='?'selected':''}>≤</option><option value=">=" ${opDef==='>='?'selected':''}>≥</option><option value="=" ${opDef==='='?'selected':''}>=</option></select>`;
     let bDef=(old&&old.bStr&&old.bStr[i]!==undefined&&old.bStr[i]!=='')?old.bStr[i]:(i===0?'24':(i===1?'10':'40'));
-    ch+=`<span class="rhs-lbl">=</span><input type="text" class="s-b" data-i="${i}" value="${esc(bDef)}" placeholder="RHS" oninput="sClear()">`;
+    ch+=`<input type="text" class="s-b" data-i="${i}" value="${esc(bDef)}" placeholder="RHS" oninput="sClear()">`;
     ch+='</div>';
   }
   cons.innerHTML=ch;
@@ -808,13 +808,13 @@ function sSolveProblem(prob){
     else if(Ops[i]==='>='){T[i][slackIdx[i]]=new Frac(-1n,1n);T[i][artIdx[i]]=new Frac(1n,1n);basis.push(varNames[artIdx[i]]);}
     else{T[i][artIdx[i]]=new Frac(1n,1n);basis.push(varNames[artIdx[i]]);}
   }
-  // Z-row: Z - sum(c_j X_j) = 0 => T[m][j] = -c_j
   for(let j=0;j<n;j++)T[m][j]=c[j].neg();
   if(numArt>0){
+    // Correct Big-M sign: Min => Z - cX - M*A = 0 => add M*row; Max => Z - cX + M*A = 0 => sub M*row
+    const sign=isMin?1n:-1n;
+    const fac=new Frac(sign*M.n,1n);
     for(let i=0;i<m;i++){
       if(artIdx[i]!==-1){
-        const sign=isMin?-1n:1n;
-        const fac=new Frac(sign*M.n,1n);
         for(let j=0;j<=numCols;j++)T[m][j]=T[m][j].add(T[i][j].mul(fac));
       }
     }
@@ -833,7 +833,7 @@ function sSolveProblem(prob){
       let leaving=-1,minR=null;
       for(let i=0;i<m;i++)if(ratios[i]!==null){if(leaving===-1||ratios[i].cmp(minR)<0){minR=ratios[i];leaving=i;}}
       if(leaving===-1){
-        tableaus.push({iter,title:`Table ${iter+1}`,T:T.map(r=>r.map(v=>v)),basis:[...basis],ratios,entering,leaving:-1,pivot:null,isOptimal:false});
+        tableaus.push({iter,title:`Table ${iter+1} (Unbounded)`,T:T.map(r=>r.map(v=>v)),basis:[...basis],ratios,entering,leaving:-1,pivot:null,isOptimal:false,isUnbounded:true});
         status='unbounded';break;
       }
       const pivot=T[leaving][entering];
@@ -894,6 +894,9 @@ function sTableauExplain(ta,varNames,hasDec,isMin){
       ? 'جميع معاملات صف Z أصبحت سالبة أو صفر (لا يوجد أي معامل موجب). في مشكلة التقليل، هذا يعني أننا وصلنا إلى الحل الأمثل (Optimal Solution).'
       : 'جميع معاملات صف Z أصبحت موجبة أو صفر (لا يوجد أي معامل سالب). في مشكلة التعظيم، هذا يعني أننا وصلنا إلى الحل الأمثل (Optimal Solution).';
   }
+  if(ta.isUnbounded || ta.leaving===-1 || !ta.pivot){
+    return `المتغير الداخل (Entering) هو ${varNames[ta.entering]}، لكن لا توجد نسبة موجبة (Ratio) في عموده، لذلك الحل غير محدود (Unbounded Solution). تحقق من إشارات القيود أو نوع الهدف (Min/Max).`;
+  }
   const ent=varNames[ta.entering],lev=ta.basis[ta.leaving];
   const ratioParts=[];
   for(let i=0;i<ta.T.length-1;i++){
@@ -906,7 +909,7 @@ function sTableauExplain(ta,varNames,hasDec,isMin){
 }
 function sRenderTableau(ta,varNames,hasDec,numCols){
   let h=`<div class="simplex-iter-title">${ta.title}${ta.isOptimal?' (Optimal)':''}</div>`;
-  if(ta.pivot!==null&&ta.entering!==-1)h+=`<div class="simplex-iter-meta"><span class="enter-arrow">↓ Entering:</span> <b>${varNames[ta.entering]}</b> | <span class="leave-arrow">← Leaving:</span> <b>${ta.basis[ta.leaving]}</b> | Pivot = <b>${fmtFrac(ta.pivot,hasDec)}</b></div>`;
+  if(ta.pivot!==null&&ta.entering!==-1&&ta.leaving!==-1)h+=`<div class="simplex-iter-meta"><span class="enter-arrow">↓ Entering:</span> <b>${varNames[ta.entering]}</b> | <span class="leave-arrow">← Leaving:</span> <b>${ta.basis[ta.leaving]}</b> | Pivot = <b>${fmtFrac(ta.pivot,hasDec)}</b></div>`;
   h+='<div class="table-wrap"><table class="s-table"><thead><tr><th class="corner">B.V. \\ All</th>';
   for(let j=0;j<numCols;j++)h+=`<th class="${ta.entering===j?'pivot-col':''}">${varNames[j]}${ta.entering===j?' <span class="enter-arrow">↓</span>':''}</th>`;
   h+='<th>RHS</th><th>Ratio</th></tr></thead><tbody>';
@@ -937,7 +940,7 @@ function sSolve(){
     for(let s=1;s<=res.numSlack;s++){const name=`S${s}`,v=sol[name]||new Frac(0n,1n);if(v.n>0n)slackText+=` and there is a surplus in the ${s}${s===1?'st':(s===2?'nd':'th')} constraint of ${name} = ${fmtFrac(v,hasDec)}.`;}
     let finalText='';
     if(status==='optimal')finalText=`So, the optimal solution is Z = ${fmtFrac(Zval,hasDec)}, where ${xParts.join(', ')}${slackText}`;
-    else if(status==='unbounded')finalText='The solution is unbounded (الحل غير محدود).';
+    else if(status==='unbounded')finalText='The solution is unbounded (الحل غير محدود). تأكد من إشارات القيود (استخدم ≤ لمشاكل الموارد المحدودة) ومن اختيار Min أو Max بشكل صحيح.';
     else finalText='لم يتم الوصول للحل الأمثل ضمن الحد الأقصى للتكرارات.';
     const ta0=tableaus[0];
     let initBasic=[];
@@ -952,7 +955,7 @@ function sSolve(){
     <h3 style="direction:ltr;text-align:left">2. Simplex Iterations (جداول الحل)</h3>`;
     tableaus.forEach(ta=>{
       h+=sRenderTableau(ta,varNames,hasDec,numCols);
-      if(ta.iter===0&&initBasic.length){
+      if(ta.iter===0&&initBasic.length&&!ta.isUnbounded){
         h+=`<div class="step-desc"><b>الحل الأساسي الأولي:</b> ${initBasic.join(' ، ')}. ${sTableauExplain(ta,varNames,hasDec,isMin)}</div>`;
       }else{
         h+=`<div class="step-desc"><b>شرح الخطوة:</b> ${sTableauExplain(ta,varNames,hasDec,isMin)}</div>`;
@@ -1001,7 +1004,7 @@ function sBuildInputsFromSaved(it){
     ch+=`<span class="c-lbl">C${i+1}</span>`;
     for(let j=0;j<n;j++){ch+=`<input type="text" class="s-a" data-i="${i}" data-j="${j}" value="${esc(it.aStr[i][j])}" placeholder="0" oninput="sClear()"><span class="var-lbl">X${j+1}</span>`;if(j<n-1)ch+='<span class="plus">+</span>';}
     ch+=`<select class="s-op op" data-i="${i}" onchange="sClear()"><option value="<=" ${it.ops[i]==='<='?'selected':''}>≤</option><option value=">=" ${it.ops[i]==='>='?'selected':''}>≥</option><option value="=" ${it.ops[i]==='='?'selected':''}>=</option></select>`;
-    ch+=`<span class="rhs-lbl">=</span><input type="text" class="s-b" data-i="${i}" value="${esc(it.bStr[i])}" placeholder="RHS" oninput="sClear()">`;
+    ch+=`<input type="text" class="s-b" data-i="${i}" value="${esc(it.bStr[i])}" placeholder="RHS" oninput="sClear()">`;
     ch+='</div>';
   }
   cons.innerHTML=ch;
