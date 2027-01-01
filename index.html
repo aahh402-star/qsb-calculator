@@ -37,7 +37,7 @@ button.o{background:#fff;color:var(--primary);border:1px solid var(--primary);pa
 button.o.danger{color:#b02a37;border-color:#b02a37}
 .method-label{font-size:13px;font-weight:bold;color:var(--primary);margin-top:6px}
 
-/* LTR */
+/* LTR للجداول والمصفوفات والرسم والسمبلكس */
 #tGrid,#aGrid,#nHead,#nActivities,.table-wrap,table.t-table,table.a-table,.net-diagram-wrap,.act-row,.act-head,
 .simplex-input-wrap,table.s-table,.simplex-std{direction:ltr}
 
@@ -146,10 +146,10 @@ table.s-table th.pivot-col{background:#bae6fd}
 
   <div id="home" class="screen on">
     <div class="topics">
-      <div class="card" onclick="open_('transport')"><h3>🚚 نماذج النقل (Transportation)</h3><p>الركن الشمالي الغربي • أقل تكلفة • فوغل VAM — شرح تحت كل خطوة</p></div>
+      <div class="card" onclick="open_('transport')"><h3>🚚 نماذج النقل (Transportation)</h3><p>الركن الشمالي الغربي • أقل تكلفة • فوغل VAM مع أعمدة/صفوف الجزاءات</p></div>
       <div class="card" onclick="open_('assignment')"><h3>👷 نماذج التخصيص (Assignment)</h3><p>الطريقة المجرية • خطوط متقطعة • تقليل/تعظيم — شرح تحت كل خطوة</p></div>
       <div class="card" onclick="open_('network')"><h3>🕸️ تحليل الشبكات (CPM & PERT)</h3><p>دائرة + مربع + مثلث • خطوط مزدوجة • مطابق للمنهج</p></div>
-      <div class="card" onclick="open_('simplex')"><h3>📈 البرمجة الخطية — السمبلكس (Simplex)</h3><p>Max / Min • قاعدة الإشارات • إدخال ملائم للموبايل</p></div>
+      <div class="card" onclick="open_('simplex')"><h3>📈 البرمجة الخطية — السمبلكس (Simplex & Big-M)</h3><p>Max / Min • حل تلقائي بـ Big-M للقيود ≥ و = • متغيرات وهمية Rᵢ</p></div>
       <div class="card dis"><h3>🎲 تحليل القرار</h3><p>قريباً</p></div>
       <div class="card dis"><h3>📦 المخزون (EOQ)</h3><p>قريباً</p></div>
     </div>
@@ -271,7 +271,7 @@ table.s-table th.pivot-col{background:#bae6fd}
   <!-- SIMPLEX -->
   <div id="simplex" class="screen">
     <button class="back" onclick="open_('home')">← رجوع</button>
-    <h2>البرمجة الخطية — طريقة السمبلكس (Simplex Method)</h2>
+    <h2>البرمجة الخطية — السمبلكس (Simplex / Big-M)</h2>
     <div class="setup-card">
       <h3>إعداد المشكلة</h3>
       <div class="dims-row">
@@ -285,7 +285,7 @@ table.s-table th.pivot-col{background:#bae6fd}
             <option value="min">تقليل (Min Z)</option>
           </select>
         </label>
-        <label>تسمية المثال<br><input type="text" id="sExName" placeholder="مثال: Question 1"></label>
+        <label>تسمية المثال<br><input type="text" id="sExName" placeholder="مثال: Big-M Example"></label>
         <div class="btn-row">
           <button class="s" onclick="sSaveExample()">💾 حفظ المثال</button>
           <button class="o" onclick="sToggleSaved()">📂 الأمثلة المحفوظة (<span id="sSavedCount">0</span>)</button>
@@ -301,7 +301,7 @@ table.s-table th.pivot-col{background:#bae6fd}
         <div id="sConstraints"></div>
       </div>
       <div class="btn-row">
-        <button class="p" onclick="sSolve()">🚀 حل بطريقة السمبلكس</button>
+        <button class="p" onclick="sSolve()">🚀 حل (Simplex / Big-M تلقائياً)</button>
       </div>
     </div>
 
@@ -326,7 +326,7 @@ function parseNodePair(str){
 
 /* ===== 1) TRANSPORT ===== */
 const T_METHODS={nw:'الركن الشمالي الغربي (NW)',lc:'أقل تكلفة (Least-Cost)',vam:'فوغل التقريبية (VAM)'};
-const T_KEY='qsb_transport_v3';let tLast=null;
+const T_KEY='qsb_transport_v4';let tLast=null;
 function tReadGrid(){
   const s=document.querySelectorAll('#tGrid .ss'),d=document.querySelectorAll('#tGrid .dd'),R=s.length,C=d.length;
   if(!R||!C)return null;
@@ -396,6 +396,8 @@ function tLC(costs,sup,dem){
 }
 function tVAM(costs,sup,dem){
   const R=costs.length,C=costs[0].length,alloc=Array.from({length:R},()=>Array(C).fill(null)),ss=[...sup],dd=[...dem],sh=sup.map(v=>[v]),dh=dem.map(v=>[v]),steps=[];let occ=0,g=0;
+  const rowPenHist=Array.from({length:R},()=>[]);
+  const colPenIters=[];
   while(ss.some(x=>x>0)&&dd.some(x=>x>0)&&g++<200){
     const rp=Array(R).fill(-1);
     for(let i=0;i<R;i++){if(ss[i]<=0)continue;const v=[];for(let j=0;j<C;j++)if(dd[j]>0)v.push(costs[i][j]);if(!v.length)continue;v.sort((a,b)=>a-b);rp[i]=v.length>=2?v[1]-v[0]:v[0];}
@@ -405,22 +407,36 @@ function tVAM(costs,sup,dem){
     for(let i=0;i<R;i++)if(rp[i]>bp){bp=rp[i];isRow=true;idx=i;}
     for(let j=0;j<C;j++)if(cp[j]>bp){bp=cp[j];isRow=false;idx=j;}
     if(bp<0)break;
+    // تسجيل الجزاءات لهذه التكرارة
+    const rpDisp=rp.map(v=>v<0?null:v);
+    for(let r=0;r<R;r++) rowPenHist[r].push(rpDisp[r]);
+    colPenIters.push(cp.map(v=>v<0?null:v));
     let i=-1,j=-1,mc=Infinity;
     if(isRow){i=idx;for(let c=0;c<C;c++)if(dd[c]>0&&costs[i][c]<mc){mc=costs[i][c];j=c;}}
     else{j=idx;for(let r=0;r<R;r++)if(ss[r]>0&&costs[r][j]<mc){mc=costs[r][j];i=r;}}
     if(i===-1||j===-1)break;
     const q=Math.min(ss[i],dd[j]);if(q<=0)break;
     alloc[i][j]=q;occ++;ss[i]-=q;dd[j]-=q;sh[i].push(ss[i]);dh[j].push(dd[j]);
-    steps.push({title:`المرحلة ${steps.length+1}: فوغل → (S${i+1}, M${j+1}) = ${q}`,desc:`الجزاءات: صفوف [${rp.map((v,k)=>ss[k]>0?v:'-').join(',')}] وأعمدة [${cp.map((v,k)=>dd[k]>0?v:'-').join(',')}]. أكبر جزاء=${bp}، أقل تكلفة فيه=${mc} → ${q}.`,snap:tClone(alloc),sh:tCloneH(sh),dh:tCloneH(dh),hl:{i,j}});
+    steps.push({
+      title:`المرحلة ${steps.length+1}: فوغل → (S${i+1}, M${j+1}) = ${q}`,
+      desc:`نحسب الجزاء لكل صف وعمود (الفرق بين أقل تكلفتين في الخلايا المتاحة). أكبر جزاء=${bp} في ${isRow?'الصف S'+(i+1):'العمود M'+(j+1)}، نختار أقل تكلفة فيه=${mc} ونخصص ${q}.`,
+      snap:tClone(alloc),sh:tCloneH(sh),dh:tCloneH(dh),hl:{i,j},
+      rowPenHist:rowPenHist.map(h=>[...h]),
+      colPenIters:colPenIters.map(a=>[...a])
+    });
   }
-  occ=tAddEps(costs,alloc,occ,steps,sh,dh);return{alloc,occ,steps,total:tTotal(alloc,costs),sh,dh};
+  occ=tAddEps(costs,alloc,occ,steps,sh,dh);
+  return{alloc,occ,steps,total:tTotal(alloc,costs),sh,dh,rowPenHist,colPenIters};
 }
 function tHist(a){return a.map((v,k)=>k===a.length-1?`<span class="h-curr ${v===0?'zero':''}">${v}</span>`:`<span class="h-prev">${v}</span>`).join(' ');}
-function tTable(costs,sup,dem,alloc,sh,dh,hl){
+function tTable(costs,sup,dem,alloc,sh,dh,hl,vamMeta){
   const R=costs.length,C=costs[0].length;
+  const showRowPen = vamMeta && vamMeta.rowPenHist && vamMeta.rowPenHist.length;
   let h='<div class="table-wrap"><table class="t-table"><thead><tr><th>From / To</th>';
   for(let j=0;j<C;j++)h+=`<th>M${j+1}</th>`;
-  h+='<th>Supply</th></tr></thead><tbody>';
+  h+='<th>Supply</th>';
+  if(showRowPen)h+='<th>Penalty for row</th>';
+  h+='</tr></thead><tbody>';
   for(let i=0;i<R;i++){
     h+=`<tr><th>S${i+1}</th>`;
     for(let j=0;j<C;j++){
@@ -429,23 +445,59 @@ function tTable(costs,sup,dem,alloc,sh,dh,hl){
       const isHl=hl&&hl.i===i&&hl.j===j;
       h+=`<td class="${cls} ${isHl?'hl-cell':''}"><div class="duo"><span class="c-cost">${costs[i][j]}</span><span class="c-alloc">${disp}</span></div></td>`;
     }
-    h+=`<td class="hist-td">${tHist(sh?sh[i]:[sup[i]])}</td></tr>`;
+    h+=`<td class="hist-td">${tHist(sh?sh[i]:[sup[i]])}</td>`;
+    if(showRowPen){
+      const arr=vamMeta.rowPenHist[i]||[];
+      h+=`<td class="hist-td">${arr.map(v=>v===null||v===undefined?'-':v).join(' ')}</td>`;
+    }
+    h+='</tr>';
   }
   h+='<tr><th>Demand</th>';
   for(let j=0;j<C;j++)h+=`<td class="hist-td">${tHist(dh?dh[j]:[dem[j]])}</td>`;
-  return h+`<td class="hist-td"><b>${sup.reduce((a,b)=>a+b,0)}</b></td></tr></tbody></table></div>`;
+  h+=`<td class="hist-td"><b>${sup.reduce((a,b)=>a+b,0)}</b></td>`;
+  if(showRowPen)h+='<td></td>';
+  h+='</tr>';
+  if(vamMeta && vamMeta.colPenIters && vamMeta.colPenIters.length){
+    vamMeta.colPenIters.forEach((arr,idx)=>{
+      h+=`<tr><th>${idx===0?'Penalty for column':' '}</th>`;
+      for(let j=0;j<C;j++)h+=`<td class="hist-td">${arr[j]===null||arr[j]===undefined?'-':arr[j]}</td>`;
+      h+='<td></td>';
+      if(showRowPen)h+='<td></td>';
+      h+='</tr>';
+    });
+  }
+  h+='</tbody></table></div>';
+  return h;
 }
 function tRenderMethod(k,costs,sup,dem,res,best){
   const R=costs.length,C=costs[0].length,req=R+C-1,deg=res.occ<req;
+  const vm = res.rowPenHist ? {rowPenHist:res.rowPenHist,colPenIters:res.colPenIters} : null;
   let h=`<div class="method-box"><div class="method-title"><span>${T_METHODS[k]}</span><span>${best?'🏆 الأفضل':''}</span></div>`;
-  h+=tTable(costs,sup,dem,res.alloc,res.sh,res.dh);
+  h+=tTable(costs,sup,dem,res.alloc,res.sh,res.dh,null,vm);
   h+=`<div class="summary ${deg?'deg':''} ${best?'best':''}"><strong>Min Z = ${res.total.toFixed(0)}$</strong> — الخلايا ${res.occ}/${req} ${deg?'(متدهور)':''}</div>`;
-  res.steps.forEach(st=>h+=`<div class="step-card"><div class="step-head">${st.title}</div><div class="step-desc">${st.desc}</div>${tTable(costs,sup,dem,st.snap,st.sh,st.dh,st.hl)}</div>`);
+  res.steps.forEach(st=>{
+    const svm = st.rowPenHist ? {rowPenHist:st.rowPenHist,colPenIters:st.colPenIters} : null;
+    h+=`<div class="step-card"><div class="step-head">${st.title}</div><div class="step-desc">${st.desc}</div>${tTable(costs,sup,dem,st.snap,st.sh,st.dh,st.hl,svm)}</div>`;
+  });
   return h+'</div>';
 }
 function tSolveSingle(k){const d=tReadGrid();if(!d){alert('أدخل البيانات');return;}const ts=d.sup.reduce((a,b)=>a+b,0),td=d.dem.reduce((a,b)=>a+b,0);if(Math.abs(ts-td)>0.001){document.getElementById('tResult').innerHTML='<div class="summary deg">⚠️ غير متوازنة</div>';return;}const res=k==='nw'?tNW(d.costs,d.sup,d.dem):k==='lc'?tLC(d.costs,d.sup,d.dem):tVAM(d.costs,d.sup,d.dem);tLast={data:d,results:{[k]:res},keys:[k]};document.getElementById('tResult').innerHTML=tRenderMethod(k,d.costs,d.sup,d.dem,res,true);document.getElementById('tPdfRow').style.display='block';}
 function tSolveAll(){const d=tReadGrid();if(!d){alert('أدخل البيانات');return;}const ts=d.sup.reduce((a,b)=>a+b,0),td=d.dem.reduce((a,b)=>a+b,0);if(Math.abs(ts-td)>0.001){document.getElementById('tResult').innerHTML='<div class="summary deg">⚠️ غير متوازنة</div>';return;}const results={nw:tNW(d.costs,d.sup,d.dem),lc:tLC(d.costs,d.sup,d.dem),vam:tVAM(d.costs,d.sup,d.dem)},keys=['nw','lc','vam'],minC=Math.min(results.nw.total,results.lc.total,results.vam.total);let h='<h2>مقارنة الطرق</h2><table class="comparison-table"><thead><tr><th>الطريقة</th><th>التكلفة</th><th>الخلايا</th></tr></thead><tbody>';keys.forEach(k=>{const w=results[k].total===minC;h+=`<tr class="${w?'win':''}"><td>${T_METHODS[k]}</td><td>${results[k].total.toFixed(0)} ${w?'🏆':''}</td><td>${results[k].occ}/${d.R+d.C-1}</td></tr>`;});h+='</tbody></table>';keys.forEach(k=>h+=tRenderMethod(k,d.costs,d.sup,d.dem,results[k],results[k].total===minC));tLast={data:d,results,keys};document.getElementById('tResult').innerHTML=h;document.getElementById('tPdfRow').style.display='block';}
-function tExportPDF(){if(!tLast)return;const{data,results,keys}=tLast,{costs,sup,dem,R,C}=data;let h=`<div style="text-align:center"><h1>Transportation Models</h1></div><h3>السؤال:</h3><table class="t-table"><thead><tr><th>From/To</th>${Array.from({length:C},(_,j)=>`<th>M${j+1}</th>`).join('')}<th>Supply</th></tr></thead><tbody>${Array.from({length:R},(_,i)=>`<tr><th>S${i+1}</th>${Array.from({length:C},(_,j)=>`<td>${costs[i][j]}</td>`).join('')}<td>${sup[i]}</td></tr>`).join('')}<tr><th>Demand</th>${dem.map(d=>`<td>${d}</td>`).join('')}<td></td></tr></tbody></table><div class="page-break"></div><h2>الحل:</h2>`;keys.forEach(k=>{const r=results[k];h+=`<div class="method-box"><div class="method-title">${T_METHODS[k]}</div>${tTable(costs,sup,dem,r.alloc,r.sh,r.dh)}<div class="summary">Min Z=${r.total.toFixed(0)}$</div>${r.steps.map(st=>`<div class="step-card"><div class="step-head">${st.title}</div><div class="step-desc">${st.desc}</div>${tTable(costs,sup,dem,st.snap,st.sh,st.dh,st.hl)}</div>`).join('')}</div>`;});document.getElementById('printArea').innerHTML=h;window.print();}
+function tExportPDF(){
+  if(!tLast)return;const{data,results,keys}=tLast,{costs,sup,dem,R,C}=data;
+  let h=`<div style="text-align:center"><h1>Transportation Models</h1></div><h3>السؤال:</h3><table class="t-table"><thead><tr><th>From/To</th>${Array.from({length:C},(_,j)=>`<th>M${j+1}</th>`).join('')}<th>Supply</th></tr></thead><tbody>${Array.from({length:R},(_,i)=>`<tr><th>S${i+1}</th>${Array.from({length:C},(_,j)=>`<td>${costs[i][j]}</td>`).join('')}<td>${sup[i]}</td></tr>`).join('')}<tr><th>Demand</th>${dem.map(d=>`<td>${d}</td>`).join('')}<td></td></tr></tbody></table><div class="page-break"></div><h2>الحل:</h2>`;
+  keys.forEach(k=>{
+    const r=results[k];
+    const vm = r.rowPenHist ? {rowPenHist:r.rowPenHist,colPenIters:r.colPenIters} : null;
+    h+=`<div class="method-box"><div class="method-title">${T_METHODS[k]}</div>${tTable(costs,sup,dem,r.alloc,r.sh,r.dh,null,vm)}<div class="summary">Min Z=${r.total.toFixed(0)}$</div>`;
+    h+=r.steps.map(st=>{
+      const svm = st.rowPenHist ? {rowPenHist:st.rowPenHist,colPenIters:st.colPenIters} : null;
+      return `<div class="step-card"><div class="step-head">${st.title}</div><div class="step-desc">${st.desc}</div>${tTable(costs,sup,dem,st.snap,st.sh,st.dh,st.hl,svm)}</div>`;
+    }).join('');
+    h+='</div>';
+  });
+  document.getElementById('printArea').innerHTML=h;window.print();
+}
 
 /* ===== 2) ASSIGNMENT ===== */
 const A_KEY='qsb_assign_v2';let aLast=null;
@@ -694,8 +746,8 @@ function nExportPDF(){
   document.getElementById('printArea').innerHTML=h;window.print();
 }
 
-/* ===== 4) SIMPLEX ===== */
-const S_KEY='qsb_simplex_v5';let sLast=null;
+/* ===== 4) SIMPLEX & BIG-M ===== */
+const S_KEY='qsb_simplex_v6';let sLast=null;
 function gcd(a,b){a=a<0n?-a:a;b=b<0n?-b:b;while(b){const t=a%b;a=b;b=t;}return a||1n;}
 class Frac{
   constructor(n=0n,d=1n){if(typeof n==='number')n=BigInt(n);if(typeof d==='number')d=BigInt(d);if(d===0n)throw new Error('div0');if(d<0n){n=-n;d=-d;}const g=gcd(n,d);this.n=n/g;this.d=d/g;}
@@ -706,6 +758,17 @@ class Frac{
   neg(){return new Frac(-this.n,this.d);}
   cmp(o){const v=this.sub(o);return v.n===0n?0:(v.n>0n?1:-1);}
   toNum(){return Number(this.n)/Number(this.d);}
+}
+class MFrac{
+  constructor(m,c){this.m=m||new Frac(0n,1n);this.c=c||new Frac(0n,1n);}
+  add(o){return new MFrac(this.m.add(o.m),this.c.add(o.c));}
+  sub(o){return new MFrac(this.m.sub(o.m),this.c.sub(o.c));}
+  mul(o){return new MFrac(this.m.mul(o.c).add(this.c.mul(o.m)),this.c.mul(o.c));}
+  divNum(f){return new MFrac(this.m.div(f),this.c.div(f));}
+  neg(){return new MFrac(this.m.neg(),this.c.neg());}
+  cmp(o){const mc=this.m.cmp(o.m);return mc!==0?mc:this.c.cmp(o.c);}
+  sign(){if(this.m.n!==0n)return this.m.n>0n?1:-1;if(this.c.n!==0n)return this.c.n>0n?1:-1;return 0;}
+  isZero(){return this.m.n===0n&&this.c.n===0n;}
 }
 function parseFrac(str){
   if(str instanceof Frac)return str;
@@ -726,6 +789,17 @@ function fmtFrac(f,useDec){
   if(useDec){let val=f.toNum();let s=val.toFixed(4).replace(/0+$/,'').replace(/\.$/,'');if(s==='-0')s='0';return s;}
   if(f.d===1n)return f.n.toString();
   return `${f.n}/${f.d}`;
+}
+function fmtMF(mf,hasDec){
+  const m=mf.m,c=mf.c;
+  if(m.n===0n)return fmtFrac(c,hasDec);
+  let ms;
+  if(m.n===1n&&m.d===1n)ms='M';
+  else if(m.n===-1n&&m.d===1n)ms='-M';
+  else{const s=fmtFrac(m,hasDec);ms=s.includes('/')?`(${s})M`:`${s}M`;}
+  if(c.n===0n)return ms;
+  if(c.n>0n)return `${ms} + ${fmtFrac(c,hasDec)}`;
+  return `${ms} - ${fmtFrac(c.neg(),hasDec)}`;
 }
 function sOnTypeChange(){sClear();}
 function sOnDimChange(){sClear();sBuildInputs();}
@@ -796,32 +870,29 @@ function sSolveProblem(prob){
   let sc=0,ac=0;const slackIdx=Array(m).fill(-1),artIdx=Array(m).fill(-1);
   for(let i=0;i<m;i++){
     if(Ops[i]==='<='||Ops[i]==='>='){slackIdx[i]=n+sc;varNames.push(`S${sc+1}`);sc++;}
-    if(Ops[i]==='>='||Ops[i]==='='){artIdx[i]=n+numSlack+ac;varNames.push(`A${ac+1}`);ac++;}
+    if(Ops[i]==='>='||Ops[i]==='='){artIdx[i]=n+numSlack+ac;varNames.push(`R${ac+1}`);ac++;}
   }
-  const M=new Frac(1000000n,1n);
-  let T=Array.from({length:m+1},()=>Array(numCols+1).fill(null).map(()=>new Frac(0n,1n)));
+  let T=Array.from({length:m+1},()=>Array(numCols+1).fill(null).map(()=>new MFrac(new Frac(0n,1n),new Frac(0n,1n))));
   const basis=[];
   for(let i=0;i<m;i++){
-    for(let j=0;j<n;j++)T[i][j]=A[i][j];
-    T[i][numCols]=B[i];
-    if(Ops[i]==='<='){T[i][slackIdx[i]]=new Frac(1n,1n);basis.push(varNames[slackIdx[i]]);}
-    else if(Ops[i]==='>='){T[i][slackIdx[i]]=new Frac(-1n,1n);T[i][artIdx[i]]=new Frac(1n,1n);basis.push(varNames[artIdx[i]]);}
-    else{T[i][artIdx[i]]=new Frac(1n,1n);basis.push(varNames[artIdx[i]]);}
+    for(let j=0;j<n;j++)T[i][j]=new MFrac(new Frac(0n,1n),A[i][j]);
+    T[i][numCols]=new MFrac(new Frac(0n,1n),B[i]);
+    if(Ops[i]==='<='){T[i][slackIdx[i]]=new MFrac(new Frac(0n,1n),new Frac(1n,1n));basis.push(varNames[slackIdx[i]]);}
+    else if(Ops[i]==='>='){T[i][slackIdx[i]]=new MFrac(new Frac(0n,1n),new Frac(-1n,1n));T[i][artIdx[i]]=new MFrac(new Frac(0n,1n),new Frac(1n,1n));basis.push(varNames[artIdx[i]]);}
+    else{T[i][artIdx[i]]=new MFrac(new Frac(0n,1n),new Frac(1n,1n));basis.push(varNames[artIdx[i]]);}
   }
-  // Z-row: Z - cX = 0
-  for(let j=0;j<n;j++)T[m][j]=c[j].neg();
+  for(let j=0;j<n;j++)T[m][j]=new MFrac(new Frac(0n,1n),c[j].neg());
   if(numArt>0){
-    // Set Big-M initial coeff for A columns in Z-row
     for(let i=0;i<m;i++){
-      if(artIdx[i]!==-1){
-        T[m][artIdx[i]]=isMin?new Frac(-M.n,1n):new Frac(M.n,1n);
-      }
+      if(artIdx[i]!==-1){T[m][artIdx[i]]=isMin?new MFrac(new Frac(-1n,1n),new Frac(0n,1n)):new MFrac(new Frac(1n,1n),new Frac(0n,1n));}
     }
-    // Eliminate A from Z-row
+    const Mcoef=new MFrac(new Frac(1n,1n),new Frac(0n,1n));
     for(let i=0;i<m;i++){
       if(artIdx[i]!==-1){
-        const fac=isMin?M:new Frac(-M.n,1n);
-        for(let j=0;j<=numCols;j++)T[m][j]=T[m][j].add(T[i][j].mul(fac));
+        for(let j=0;j<=numCols;j++){
+          const term=T[i][j].mul(Mcoef);
+          T[m][j]=isMin?T[m][j].add(term):T[m][j].sub(term);
+        }
       }
     }
   }
@@ -829,41 +900,41 @@ function sSolveProblem(prob){
   while(iter<maxIter){
     let entering=-1;
     if(isMin){
-      for(let j=0;j<numCols;j++)if(T[m][j].n>0n){if(entering===-1||T[m][j].cmp(T[m][entering])>0)entering=j;}
+      for(let j=0;j<numCols;j++)if(T[m][j].sign()>0){if(entering===-1||T[m][j].cmp(T[m][entering])>0)entering=j;}
     }else{
-      for(let j=0;j<numCols;j++)if(T[m][j].n<0n){if(entering===-1||T[m][j].cmp(T[m][entering])<0)entering=j;}
+      for(let j=0;j<numCols;j++)if(T[m][j].sign()<0){if(entering===-1||T[m][j].cmp(T[m][entering])<0)entering=j;}
     }
     const ratios=Array(m).fill(null);
     if(entering!==-1){
-      for(let i=0;i<m;i++)if(T[i][entering].n>0n)ratios[i]=T[i][numCols].div(T[i][entering]);
+      for(let i=0;i<m;i++){const pivCoef=T[i][entering].c;if(pivCoef.n>0n)ratios[i]=T[i][numCols].c.div(pivCoef);}
       let leaving=-1,minR=null;
       for(let i=0;i<m;i++)if(ratios[i]!==null){if(leaving===-1||ratios[i].cmp(minR)<0){minR=ratios[i];leaving=i;}}
       if(leaving===-1){
-        tableaus.push({iter,title:`Table ${iter+1} (Unbounded)`,T:T.map(r=>r.map(v=>v)),basis:[...basis],ratios,entering,leaving:-1,pivot:null,isOptimal:false,isUnbounded:true});
+        tableaus.push({iter,title:`Table ${iter+1} (Unbounded)`,T:T.map(r=>r.map(v=>new MFrac(v.m,v.c))),basis:[...basis],ratios,entering,leaving:-1,pivot:null,isOptimal:false,isUnbounded:true});
         status='unbounded';break;
       }
-      const pivot=T[leaving][entering];
-      tableaus.push({iter,title:iter===0?'First basic feasible solution table':(iter===1?'Second basic feasible solution table':`Table ${iter+1}`),T:T.map(r=>r.map(v=>v)),basis:[...basis],ratios,entering,leaving,pivot,isOptimal:false});
-      const newT=T.map(r=>r.map(v=>v));
-      for(let j=0;j<=numCols;j++)newT[leaving][j]=T[leaving][j].div(pivot);
+      const pivot=T[leaving][entering].c;
+      tableaus.push({iter,title:iter===0?'First basic feasible solution table':(iter===1?'Second basic feasible solution table':`Table ${iter+1}`),T:T.map(r=>r.map(v=>new MFrac(v.m,v.c))),basis:[...basis],ratios,entering,leaving,pivot,isOptimal:false});
+      const newT=T.map(r=>r.map(v=>new MFrac(v.m,v.c)));
+      for(let j=0;j<=numCols;j++)newT[leaving][j]=T[leaving][j].divNum(pivot);
       for(let i=0;i<=m;i++){
-        if(i===leaving)continue;const fac=T[i][entering];if(fac.n===0n)continue;
+        if(i===leaving)continue;const fac=T[i][entering];if(fac.isZero())continue;
         for(let j=0;j<=numCols;j++)newT[i][j]=T[i][j].sub(newT[leaving][j].mul(fac));
       }
       T=newT;basis[leaving]=varNames[entering];iter++;
     }else{
-      tableaus.push({iter,title:iter===0?'First basic feasible solution table':(iter===1?'Second basic feasible solution table':`Table ${iter+1}`),T:T.map(r=>r.map(v=>v)),basis:[...basis],ratios:Array(m).fill(null),entering:-1,leaving:-1,pivot:null,isOptimal:true});
+      tableaus.push({iter,title:iter===0?'First basic feasible solution table':(iter===1?'Second basic feasible solution table':`Table ${iter+1}`),T:T.map(r=>r.map(v=>new MFrac(v.m,v.c))),basis:[...basis],ratios:Array(m).fill(null),entering:-1,leaving:-1,pivot:null,isOptimal:true});
       status='optimal';break;
     }
   }
   if(iter>=maxIter)status='max_iter';
   if(status==='optimal'){
-    for(let i=0;i<m;i++)if(basis[i]&&basis[i].startsWith('A')&&T[i][numCols].n>0n)status='infeasible';
+    for(let i=0;i<m;i++)if(basis[i]&&basis[i].startsWith('R')&&T[i][numCols].c.n>0n)status='infeasible';
   }
   const sol={};for(let j=0;j<numCols;j++)sol[varNames[j]]=new Frac(0n,1n);
-  for(let i=0;i<m;i++)if(basis[i])sol[basis[i]]=T[i][numCols];
-  const Zval=T[m][numCols];
-  return {isMin,numCols,numSlack,numArt,varNames,T,basis,tableaus,Zval,sol,status,hasDec,Ops};
+  for(let i=0;i<m;i++)if(basis[i])sol[basis[i]]=T[i][numCols].c;
+  const Zval=T[m][numCols].c;
+  return {isMin,numCols,numSlack,numArt,varNames,T,basis,tableaus,Zval,sol,status,hasDec,Ops,usedBigM:numArt>0};
 }
 function sBuildStdHTML(prob){
   const {n,m,objType,c,a,b,ops,hasDec}=prob;
@@ -874,15 +945,24 @@ function sBuildStdHTML(prob){
     const v=c[j],neg=v.n<0n;
     obj+=`${j>0?(neg?' - ':' + '):(neg?'- ':'')}${fmtFrac(neg?v.neg():v,hasDec)} X${j+1}`;
   }
-  for(let i=0;i<m;i++)obj+=` + 0 S${i+1}`;
+  let si=0,ri=0;
+  for(let i=0;i<m;i++){
+    if(ops[i]==='<='||ops[i]==='>='){si++;obj+=` + 0 S${si}`;}
+    if(ops[i]==='>='||ops[i]==='='){ri++;obj+=isMin?` + M R${ri}`:` - M R${ri}`;}
+  }
   h+=`<div class="eq">${obj}</div>`;
   let zEq='Z';
   for(let j=0;j<n;j++){
     const coeff=c[j].neg();
     zEq+=`${coeff.n<0n?' - ':' + '}${fmtFrac(coeff.n<0n?coeff.neg():coeff,hasDec)} X${j+1}`;
   }
-  for(let i=0;i<m;i++)zEq+=` + 0 S${i+1}`;
+  si=0;ri=0;
+  for(let i=0;i<m;i++){
+    if(ops[i]==='<='||ops[i]==='>='){si++;zEq+=` + 0 S${si}`;}
+    if(ops[i]==='>='||ops[i]==='='){ri++;zEq+=isMin?` - M R${ri}`:` + M R${ri}`;}
+  }
   h+=`<div class="eq"><b>${zEq} = 0</b></div><div class="eq">Subject to:</div>`;
+  si=0;ri=0;
   for(let i=0;i<m;i++){
     let line='';
     for(let j=0;j<n;j++){
@@ -890,35 +970,37 @@ function sBuildStdHTML(prob){
       line+=`${j>0?(neg?' - ':' + '):(neg?'- ':'')}${fmtFrac(neg?v.neg():v,hasDec)} X${j+1}`;
     }
     let extra='';
-    if(ops[i]==='<=')extra=` + S${i+1}`;
-    else if(ops[i]==='>=')extra=` - S${i+1} + A${i+1}`;
-    else extra=` + A${i+1}`;
+    if(ops[i]==='<='){si++;extra=` + S${si}`;}
+    else if(ops[i]==='>='){si++;ri++;extra=` - S${si} + R${ri}`;}
+    else{ri++;extra=` + R${ri}`;}
     h+=`<div class="eq">${line}${extra} = ${fmtFrac(b[i],hasDec)}</div>`;
   }
   h+='</div>';return h;
 }
-function sTableauExplain(ta,varNames,hasDec,isMin){
+function sTableauExplain(ta,varNames,hasDec,isMin,usedBigM){
   if(ta.isOptimal){
     return isMin
-      ? 'جميع معاملات صف Z أصبحت سالبة أو صفر (لا يوجد أي معامل موجب). في مشكلة التقليل، هذا يعني أننا وصلنا إلى الحل الأمثل (Optimal Solution).'
-      : 'جميع معاملات صف Z أصبحت موجبة أو صفر (لا يوجد أي معامل سالب). في مشكلة التعظيم، هذا يعني أننا وصلنا إلى الحل الأمثل (Optimal Solution).';
+      ? 'جميع معاملات صف Z أصبحت سالبة أو صفر (لا يوجد أي معامل موجب). في مشكلة التقليل، هذا يعني الوصول إلى الحل الأمثل (Optimal Solution).'
+      : 'جميع معاملات صف Z أصبحت موجبة أو صفر (لا يوجد أي معامل سالب). في مشكلة التعظيم، هذا يعني الوصول إلى الحل الأمثل (Optimal Solution).';
   }
   if(ta.isUnbounded || ta.leaving===-1 || !ta.pivot){
-    return `المتغير الداخل (Entering) هو ${varNames[ta.entering]}، لكن لا توجد نسبة موجبة (Ratio) في عموده، لذلك الحل غير محدود (Unbounded Solution). تحقق من إشارات القيود أو نوع الهدف (Min/Max).`;
+    return `المتغير الداخل هو ${varNames[ta.entering]}، لكن لا توجد نسبة موجبة (Ratio) في عموده، لذلك الحل غير محدود (Unbounded). تأكد من إشارات القيود ونوع الهدف.`;
   }
   const ent=varNames[ta.entering],lev=ta.basis[ta.leaving];
   const ratioParts=[];
   for(let i=0;i<ta.T.length-1;i++){
-    if(ta.ratios[i]!==null)ratioParts.push(`${ta.basis[i]}: ${fmtFrac(ta.T[i][ta.numCols],hasDec)} ÷ ${fmtFrac(ta.T[i][ta.entering],hasDec)} = ${fmtFrac(ta.ratios[i],hasDec)}`);
+    if(ta.ratios[i]!==null)ratioParts.push(`${ta.basis[i]}: ${fmtFrac(ta.T[i][ta.numCols].c,hasDec)} ÷ ${fmtFrac(ta.T[i][ta.entering].c,hasDec)} = ${fmtFrac(ta.ratios[i],hasDec)}`);
   }
   const rule=isMin
-    ? `في التقليل نختار المتغير الداخل (Entering) ${ent} لأنه صاحب أكبر قيمة موجبة في صف Z (${fmtFrac(ta.T[ta.T.length-1][ta.entering],hasDec)})، لأن زيادته تقلل قيمة Z.`
-    : `في التعظيم نختار المتغير الداخل (Entering) ${ent} لأنه صاحب أكبر قيمة سالبة في صف Z (${fmtFrac(ta.T[ta.T.length-1][ta.entering],hasDec)})، لأن زيادته تزيد قيمة Z.`;
-  return `${rule} ثم نحسب النسب RHS ÷ معامل العمود الموجب: ${ratioParts.join(' ، ')}. أصغر نسبة موجبة كانت عند ${lev}، لذلك ${lev} هو المتغير الخارج (Leaving) وخلية المحور = ${fmtFrac(ta.pivot,hasDec)}. نقسم صف المحور على قيمة المحور ثم نصفّر باقي عناصر العمود.`;
+    ? `في التقليل نختار المتغير الداخل ${ent} لأنه أكبر قيمة موجبة في صف Z${usedBigM?' (مع اعتبار M عدداً موجباً كبيراً جداً)':''}.`
+    : `في التعظيم نختار المتغير الداخل ${ent} لأنه أكبر قيمة سالبة في صف Z${usedBigM?' (مع اعتبار M عدداً موجباً كبيراً جداً)':''}.`;
+  return `${rule} ثم نحسب النسب RHS ÷ معامل العمود الموجب: ${ratioParts.join(' ، ')}. أصغر نسبة موجبة عند ${lev} → المتغير الخارج ${lev} وخلية المحور = ${fmtFrac(ta.pivot,hasDec)}. نقسم صف المحور على قيمة المحور ونصفّر باقي عناصر العمود.`;
 }
 function sRenderTableau(ta,varNames,hasDec,numCols){
   let h=`<div class="simplex-iter-title">${ta.title}${ta.isOptimal?' (Optimal)':''}</div>`;
-  if(ta.pivot!==null&&ta.entering!==-1&&ta.leaving!==-1)h+=`<div class="simplex-iter-meta"><span class="enter-arrow">↓ Entering:</span> <b>${varNames[ta.entering]}</b> | <span class="leave-arrow">← Leaving:</span> <b>${ta.basis[ta.leaving]}</b> | Pivot = <b>${fmtFrac(ta.pivot,hasDec)}</b></div>`;
+  if(ta.pivot!==null&&ta.entering!==-1&&ta.leaving!==-1){
+    h+=`<div class="simplex-iter-meta"><span class="enter-arrow">↓ Entering:</span> <b>${varNames[ta.entering]}</b> | <span class="leave-arrow">← Leaving:</span> <b>${ta.basis[ta.leaving]}</b> | Pivot = <b>${fmtFrac(ta.pivot,hasDec)}</b></div>`;
+  }
   h+='<div class="table-wrap"><table class="s-table"><thead><tr><th class="corner">B.V. \\ All</th>';
   for(let j=0;j<numCols;j++)h+=`<th class="${ta.entering===j?'pivot-col':''}">${varNames[j]}${ta.entering===j?' <span class="enter-arrow">↓</span>':''}</th>`;
   h+='<th>RHS</th><th>Ratio</th></tr></thead><tbody>';
@@ -927,48 +1009,48 @@ function sRenderTableau(ta,varNames,hasDec,numCols){
     h+=`<tr><td>${ta.basis[i]}${isLeave?' <span class="leave-arrow">←</span>':''}</td>`;
     for(let j=0;j<numCols;j++){
       let cls='';if(isLeave)cls+='pivot-row ';if(ta.entering===j)cls+='pivot-col ';if(isLeave&&ta.entering===j)cls+='pivot-cell ';
-      h+=`<td class="${cls}">${fmtFrac(ta.T[i][j],hasDec)}</td>`;
+      h+=`<td class="${cls}">${fmtMF(ta.T[i][j],hasDec)}</td>`;
     }
-    h+=`<td class="${isLeave?'pivot-row':''}">${fmtFrac(ta.T[i][numCols],hasDec)}</td>`;
+    h+=`<td class="${isLeave?'pivot-row':''}">${fmtMF(ta.T[i][numCols],hasDec)}</td>`;
     const r=(ta.ratios&&ta.ratios[i]!=null)?fmtFrac(ta.ratios[i],hasDec):'';
     h+=`<td>${r}</td></tr>`;
   }
   h+='<tr class="z-row"><td>Z</td>';
-  for(let j=0;j<numCols;j++)h+=`<td class="${ta.entering===j?'pivot-col':''}">${fmtFrac(ta.T[ta.T.length-1][j],hasDec)}</td>`;
-  h+=`<td>${fmtFrac(ta.T[ta.T.length-1][numCols],hasDec)}</td><td></td></tr></tbody></table></div>`;
+  for(let j=0;j<numCols;j++)h+=`<td class="${ta.entering===j?'pivot-col':''}">${fmtMF(ta.T[ta.T.length-1][j],hasDec)}</td>`;
+  h+=`<td>${fmtMF(ta.T[ta.T.length-1][numCols],hasDec)}</td><td></td></tr></tbody></table></div>`;
   return h;
 }
 function sSolve(){
   try{
     const prob=sReadProblem();
     const res=sSolveProblem(prob);
-    const {isMin,varNames,tableaus,Zval,sol,status,hasDec,numCols}=res;
+    const {isMin,varNames,tableaus,Zval,sol,status,hasDec,numCols,usedBigM}=res;
     const xParts=[];
     for(let j=0;j<prob.n;j++){const name=`X${j+1}`,v=sol[name]||new Frac(0n,1n);xParts.push(`${name} = ${fmtFrac(v,hasDec)}`);}
     let slackText='';
-    for(let s=1;s<=res.numSlack;s++){const name=`S${s}`,v=sol[name]||new Frac(0n,1n);if(v.n>0n)slackText+=` and there is a surplus in the ${s}${s===1?'st':(s===2?'nd':'th')} constraint of ${name} = ${fmtFrac(v,hasDec)}.`;}
+    for(let s=1;s<=res.numSlack;s++){const name=`S${s}`,v=sol[name]||new Frac(0n,1n);if(v.n>0n)slackText+=` and S${s} = ${fmtFrac(v,hasDec)}`;}
     let finalText='';
-    if(status==='optimal')finalText=`So, the optimal solution is Z = ${fmtFrac(Zval,hasDec)}, where ${xParts.join(', ')}${slackText}`;
-    else if(status==='unbounded')finalText='The solution is unbounded (الحل غير محدود). تأكد من إشارات القيود (استخدم ≤ لمشاكل الموارد المحدودة) ومن اختيار Min أو Max.';
-    else if(status==='infeasible')finalText='No feasible solution (لا يوجد حل ممكن) بسبب القيود ≥ أو =.';
+    if(status==='optimal')finalText=`So, the optimal solution is Z = ${fmtFrac(Zval,hasDec)}, where ${xParts.join(', ')}${slackText}.`;
+    else if(status==='unbounded')finalText='The solution is unbounded (الحل غير محدود). تأكد من إشارات القيود ونوع الهدف.';
+    else if(status==='infeasible')finalText='No feasible solution (لا يوجد حل ممكن) لأن أحد المتغيرات الوهمية Rᵢ بقي أكبر من صفر.';
     else finalText='لم يتم الوصول للحل الأمثل ضمن الحد الأقصى للتكرارات.';
     const ta0=tableaus[0];
     let initBasic=[];
-    if(ta0){
-      initBasic.push(`Z=0`);
-      for(let i=0;i<ta0.T.length-1;i++)initBasic.push(`${ta0.basis[i]}=${fmtFrac(ta0.T[i][numCols],hasDec)}`);
+    if(ta0){initBasic.push(`Z=0`);for(let i=0;i<ta0.T.length-1;i++)initBasic.push(`${ta0.basis[i]}=${fmtMF(ta0.T[i][numCols],hasDec)}`);}
+    let h=`<div class="method-box"><div class="method-title"><span>${usedBigM?'Big-M Technique (سمبلكس مع متغيرات وهمية Rᵢ)':'Simplex Method'}</span></div>`;
+    if(usedBigM){
+      h+=`<div class="summary" style="background:#e3f2fd;border-color:#90caf9">🔹 <b>تم اكتشاف قيود (≥) أو (=)</b>، لذلك لا يمكن الحل بالسمبلكس العادي، وتم الحل تلقائياً بطريقة <b>Big-M</b> مثل المنهج:<br>• نضيف متغير وهمي Rᵢ لكل قيد ≥ أو =.<br>• معامل Rᵢ في دالة الهدف = <b>(-M)</b> إذا كان الهدف <b>تعظيم (Max)</b>، و <b>(+M)</b> إذا كان <b>تقليل (Min)</b>.<br>• في صف Z نستبعد Rᵢ بإضافة/طرح M × صف القيد.</div>`;
     }
-    let h=`<div class="method-box"><div class="method-title"><span>Simplex Method — ${isMin?'Minimization':'Maximization'}</span></div>
-    <h3 style="direction:ltr;text-align:left;margin-top:0">1. Standard Form (الصيغة القياسية)</h3>
-    <div class="step-desc">${isMin?'في التقليل (Min): نكتب معادلة Z على الصورة Z - Σc_j X_j = 0. إذا كانت معاملات الهدف سالبة (مثل -5X1) تصبح موجبة في صف Z (+5)، ونختار أكبر قيمة موجبة للدخول.':'في التعظيم (Max): نكتب معادلة Z على الصورة Z - Σc_j X_j = 0، فتصبح معاملات صف Z سالبة، ونختار أكبر قيمة سالبة للدخول.'} نضيف متغيرات الانزلاق S للقيود ≤، ومتغيرات الفائض (-S) والوهمية A للقيود ≥، و A للقيود =.</div>
+    h+=`<h3 style="direction:ltr;text-align:left;margin-top:0">1. Standard Form (الصيغة القياسية)</h3>
+    <div class="step-desc">${isMin?'في التقليل (Min): نكتب معادلة Z على الصورة Z - Σc_j X_j = 0. المتغيرات ذات المعاملات السالبة (مثل -5X1) تظهر موجبة في صف Z، ونختار أكبر قيمة موجبة للدخول.':'في التعظيم (Max): نكتب معادلة Z على الصورة Z - Σc_j X_j = 0، ونختار أكبر قيمة سالبة للدخول.'} ${usedBigM?'مع Big-M: نضيف Rᵢ بمعامل +M للتقليل أو -M للتعظيم، ثم نستبعدها من صف Z.':''}</div>
     ${sBuildStdHTML(prob)}
     <h3 style="direction:ltr;text-align:left">2. Simplex Iterations (جداول الحل)</h3>`;
     tableaus.forEach(ta=>{
       h+=sRenderTableau(ta,varNames,hasDec,numCols);
       if(ta.iter===0&&initBasic.length&&!ta.isUnbounded){
-        h+=`<div class="step-desc"><b>الحل الأساسي الأولي:</b> ${initBasic.join(' ، ')}. ${sTableauExplain(ta,varNames,hasDec,isMin)}</div>`;
+        h+=`<div class="step-desc"><b>الحل الأساسي الأولي:</b> ${initBasic.join(' ، ')}. ${sTableauExplain(ta,varNames,hasDec,isMin,usedBigM)}</div>`;
       }else{
-        h+=`<div class="step-desc"><b>شرح الخطوة:</b> ${sTableauExplain(ta,varNames,hasDec,isMin)}</div>`;
+        h+=`<div class="step-desc"><b>شرح الخطوة:</b> ${sTableauExplain(ta,varNames,hasDec,isMin,usedBigM)}</div>`;
       }
     });
     h+=`<div class="summary best"><b>${finalText}</b></div></div>`;
