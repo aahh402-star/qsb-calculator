@@ -7,19 +7,16 @@
 <style>
 :root{--primary:#1e3a5f;--accent:#2e7d32;--bg:#f4f6f9;--card:#fff;--border:#cfd8e3}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:#1a1a1a;direction:rtl}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:#111;direction:rtl}
 header{background:var(--primary);color:#fff;padding:14px;text-align:center;font-size:18px;font-weight:bold}
 .container{padding:10px;max-width:1150px;margin:0 auto}
 .topics{display:grid;gap:10px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;cursor:pointer}
 .card:hover{background:#eef4fb}
-.card h3{margin:0 0 4px;font-size:16px}
-.card p{margin:0;font-size:12px;color:#666}
+.card h3{margin:0 0 4px;font-size:16px}.card p{margin:0;font-size:12px;color:#666}
 .card.dis{opacity:.55;cursor:default}
 .back{background:none;border:none;color:var(--primary);font-size:16px;padding:8px 0;cursor:pointer;font-weight:bold}
-.screen{display:none}
-.screen.on{display:block}
-
+.screen{display:none}.screen.on{display:block}
 .setup-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px}
 .setup-card h3{margin:0 0 10px;font-size:15px;color:var(--primary)}
 .dims-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
@@ -28,22 +25,17 @@ header{background:var(--primary);color:#fff;padding:14px;text-align:center;font-
 .setup-grid input,.setup-grid select{padding:9px;border:1px solid var(--border);border-radius:8px;font-size:15px;width:100%;background:#fff}
 .saved-list{margin-top:10px;display:grid;gap:8px}
 .saved-item{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--border);border-radius:8px;padding:8px;background:#f8fafc}
-.saved-item small{color:#666;font-size:11px}
-.saved-item .actions{display:flex;gap:6px;flex-shrink:0}
-
+.saved-item small{color:#666;font-size:11px}.saved-item .actions{display:flex;gap:6px;flex-shrink:0}
 .grid-wrap{overflow-x:auto;margin:10px 0;padding-bottom:4px}
 .grid{display:grid;gap:5px;min-width:max-content}
 .grid input{width:64px;padding:7px 4px;text-align:center;border:1px solid var(--border);border-radius:6px;font-size:14px}
 .grid .lbl{display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:13px;color:var(--primary)}
-
 .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 button.p{background:var(--accent);color:#fff;border:none;padding:10px 14px;border-radius:8px;font-size:14px;cursor:pointer;font-weight:bold}
 button.s{background:var(--primary);color:#fff;border:none;padding:10px 14px;border-radius:8px;font-size:14px;cursor:pointer}
 button.o{background:#fff;color:var(--primary);border:1px solid var(--primary);padding:9px 12px;border-radius:8px;font-size:13px;cursor:pointer}
 button.o.danger{color:#b02a37;border-color:#b02a37}
 .method-label{font-size:13px;font-weight:bold;color:var(--primary);margin-top:6px}
-
-/* Tables */
 .table-wrap{overflow-x:auto;margin:8px 0;padding:6px 2px}
 table.t-table{width:100%;border-collapse:collapse;background:#fff;font-size:12px;min-width:max-content}
 table.t-table th, table.t-table td{border:1px solid #8a99ad;padding:4px 5px;text-align:center;vertical-align:middle}
@@ -51,46 +43,35 @@ table.t-table th{background:#e8eef5;color:#1e3a5f;font-size:11px;font-weight:bol
 .duo{display:flex;align-items:stretch;justify-content:center;gap:4px;min-height:24px}
 .c-cost{font-size:10px;color:#777;background:#f2f5f9;padding:2px 4px;border-radius:4px;display:flex;align-items:center}
 .c-alloc{font-size:13px;font-weight:bold;display:flex;align-items:center;padding:0 3px}
-td.alloc{background:#e6f4ea}
-td.alloc .c-alloc{color:#0f5132}
-td.eps{background:#fff3cd}
-td.eps .c-alloc{color:#8a5a00;font-size:11px}
-td.hl-cell{outline:2px solid #198754;outline-offset:-2px;background:#d1e7dd !important}
+td.alloc{background:#e6f4ea}td.alloc .c-alloc{color:#0f5132}
+td.eps{background:#fff3cd}td.eps .c-alloc{color:#8a5a00;font-size:11px}
+td.hl-cell{outline:2px solid #198754;outline-offset:-2px;background:#d1e7dd!important}
 td.hist-td{background:#f8fafc;font-size:10px;line-height:1.4;max-width:95px;white-space:normal;word-break:break-word}
 .h-prev{color:#999;text-decoration:line-through;margin:0 1px}
-.h-curr{font-weight:bold;color:#0d6efd;margin:0 1px}
-.h-curr.zero{color:#dc3545}
-
-/* Assignment matrix + dashed lines */
+.h-curr{font-weight:bold;color:#0d6efd;margin:0 1px}.h-curr.zero{color:#dc3545}
 table.a-table{width:100%;border-collapse:collapse;background:#fff;font-size:13px;min-width:max-content;position:relative}
 table.a-table th, table.a-table td{border:1px solid #8a99ad;padding:8px 10px;text-align:center;position:relative;overflow:visible}
 table.a-table th{background:#e8eef5;color:#1e3a5f;font-weight:bold}
 table.a-table td.zero-cell{color:#0f5132;font-weight:bold;background:#f0fdf4}
 table.a-table .has-h-line::after{content:'';position:absolute;left:-3px;right:-3px;top:50%;height:0;border-top:2.5px dashed #dc2626;transform:translateY(-50%);z-index:6;pointer-events:none}
 table.a-table .has-v-line::before{content:'';position:absolute;top:-3px;bottom:-3px;left:50%;width:0;border-left:2.5px dashed #2563eb;transform:translateX(-50%);z-index:6;pointer-events:none}
-table.a-table td.theta-cell{background:#fde68a !important;font-weight:bold;outline:2px solid #d97706;outline-offset:-2px}
+table.a-table td.theta-cell{background:#fde68a!important;font-weight:bold;outline:2px solid #d97706;outline-offset:-2px}
 table.a-table td.assigned{background:#dcfce7;font-weight:bold}
-table.a-table td.assigned.has-h-line::after{display:none}
-table.a-table td.assigned.has-v-line::before{display:none}
+table.a-table td.assigned.has-h-line::after{display:none}table.a-table td.assigned.has-v-line::before{display:none}
 .circle-zero{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:2px solid #0f5132;border-radius:50%;background:#fff;font-weight:bold;color:#0f5132;position:relative;z-index:7}
 .line-legend{font-size:12px;color:#333;margin:6px 0;background:#f8fafc;padding:7px 9px;border-radius:8px;border:1px dashed #94a3b8;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .line-tag-h{display:inline-flex;align-items:center;gap:5px;background:#fee2e2;color:#991b1b;padding:2px 8px;border-radius:5px;font-size:11px;font-weight:bold}
 .line-tag-v{display:inline-flex;align-items:center;gap:5px;background:#dbeafe;color:#1e40af;padding:2px 8px;border-radius:5px;font-size:11px;font-weight:bold}
 .dash-sample-h{display:inline-block;width:18px;height:0;border-top:2.5px dashed #dc2626}
 .dash-sample-v{display:inline-block;width:0;height:14px;border-left:2.5px dashed #2563eb}
-
-/* Network inputs & SVG */
-.act-row{display:grid;grid-template-columns:1.1fr 1.2fr .75fr .7fr .7fr .7fr 34px;gap:4px;margin-bottom:5px;align-items:center}
-.act-head{display:grid;grid-template-columns:1.1fr 1.2fr .75fr .7fr .7fr .7fr 34px;gap:4px;font-size:11px;font-weight:bold;color:var(--primary);margin-bottom:4px;text-align:center}
+.act-row{display:grid;grid-template-columns:1.1fr 1.1fr .75fr .7fr .7fr .7fr 32px;gap:4px;margin-bottom:5px;align-items:center}
+.act-head{display:grid;grid-template-columns:1.1fr 1.1fr .75fr .7fr .7fr .7fr 32px;gap:4px;font-size:11px;font-weight:bold;color:var(--primary);margin-bottom:4px;text-align:center}
 .act-row input{padding:6px 4px;border:1px solid var(--border);border-radius:6px;font-size:13px;text-align:center;width:100%}
 .act-row .del-btn{background:#fee2e2;color:#b91c1c;border:none;border-radius:6px;height:32px;cursor:pointer;font-weight:bold}
 .net-diagram-wrap{overflow-x:auto;background:#fff;border:1px solid var(--border);border-radius:10px;padding:8px;margin:10px 0}
-.critical-row{background:#dcfce7 !important;font-weight:bold}
-.slack-zero{color:#0f5132;font-weight:bold}
-
+.critical-row{background:#dcfce7!important;font-weight:bold}.slack-zero{color:#0f5132;font-weight:bold}
 .summary{background:#e8f5e9;border:1px solid #a5d6a7;border-radius:10px;padding:12px;margin:10px 0;font-size:13px}
-.summary.deg{background:#fff3e0;border-color:#ffcc80}
-.summary.best{background:#d1e7dd;border:2px solid #198754}
+.summary.deg{background:#fff3e0;border-color:#ffcc80}.summary.best{background:#d1e7dd;border:2px solid #198754}
 .method-box{background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px;margin:16px 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
 .method-title{background:var(--primary);color:#fff;padding:8px 12px;border-radius:8px;font-size:15px;font-weight:bold;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
 .step-card{border:1px solid var(--border);border-radius:8px;padding:10px;margin:8px 0;background:#fafbfd}
@@ -100,23 +81,20 @@ table.a-table td.assigned.has-v-line::before{display:none}
 .comparison-table th{background:var(--primary);color:#fff;padding:6px}
 .comparison-table td{border:1px solid var(--border);padding:6px;text-align:center}
 .comparison-table tr.win td{background:#d1e7dd;font-weight:bold}
-
 #printArea{display:none}
 @media print{
-  *{ -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
   body{background:#fff;font-size:11px}
-  header,.container{display:none !important}
-  #printArea{display:block !important}
+  header,.container{display:none!important}
+  #printArea{display:block!important}
   .page-break{page-break-after:always;break-after:page}
   .method-box{box-shadow:none;border:1px solid #999;margin:10px 0}
   .step-card{page-break-inside:avoid;break-inside:avoid}
-  table.t-table, table.a-table{font-size:10px;min-width:0;width:100%}
+  table.t-table,table.a-table{font-size:10px;min-width:0;width:100%}
   .table-wrap{overflow:visible}
   td.hist-td{max-width:75px;font-size:8.5px}
-  .duo{min-height:18px;gap:2px}
-  .c-cost{font-size:8.5px;padding:1px 2px}
-  .c-alloc{font-size:10.5px}
-  table.a-table th, table.a-table td{padding:6px 8px}
+  .duo{min-height:18px;gap:2px}.c-cost{font-size:8.5px;padding:1px 2px}.c-alloc{font-size:10.5px}
+  table.a-table th,table.a-table td{padding:6px 8px}
 }
 </style>
 </head>
@@ -124,12 +102,11 @@ table.a-table td.assigned.has-v-line::before{display:none}
 <header>حاسبة QSB الشاملة</header>
 <div class="container">
 
-  <!-- Home -->
   <div id="home" class="screen on">
     <div class="topics">
       <div class="card" onclick="open_('transport')"><h3>🚚 نماذج النقل (Transportation)</h3><p>الركن الشمالي الغربي • أقل تكلفة • فوغل VAM — تقليل التكاليف</p></div>
-      <div class="card" onclick="open_('assignment')"><h3>👷 نماذج التخصيص (Assignment — Hungarian)</h3><p>الطريقة المجرية خطوة بخطوة • خطوط التغطية • تقليل / تعظيم</p></div>
-      <div class="card" onclick="open_('network')"><h3>🕸️ تحليل الشبكات (CPM & PERT)</h3><p>رسم شبكي AOA • مثلث ومربع الأوقات • خطوط مزدوجة للمسار الحرج</p></div>
+      <div class="card" onclick="open_('assignment')"><h3>👷 نماذج التخصيص (Assignment — Hungarian)</h3><p>الطريقة المجرية • خطوط التغطية المتقطعة • تقليل / تعظيم</p></div>
+      <div class="card" onclick="open_('network')"><h3>🕸️ تحليل الشبكات (CPM & PERT)</h3><p>رسم AOA • مثلث ومربع الأوقات • خطوط مزدوجة للمسار الحرج</p></div>
       <div class="card dis"><h3>📈 البرمجة الخطية</h3><p>قريباً</p></div>
       <div class="card dis"><h3>🎲 تحليل القرار</h3><p>قريباً</p></div>
       <div class="card dis"><h3>📦 المخزون (EOQ)</h3><p>قريباً</p></div>
@@ -141,15 +118,15 @@ table.a-table td.assigned.has-v-line::before{display:none}
     </div>
   </div>
 
-  <!-- ================= TRANSPORTATION ================= -->
+  <!-- TRANSPORT -->
   <div id="transport" class="screen">
-    <button class="back" onclick="open_('home')">← رجوع للقائمة الرئيسية</button>
+    <button class="back" onclick="open_('home')">← رجوع</button>
     <h2>نماذج النقل (Transportation)</h2>
     <div class="setup-card">
       <h3>إعداد المشكلة</h3>
       <div class="dims-row">
-        <label>عدد الصفوف (S)<br><input type="number" id="tR" min="2" max="12" placeholder="مثال: 3" oninput="tOnDimChange()"></label>
-        <label>عدد الأعمدة (M)<br><input type="number" id="tC" min="2" max="12" placeholder="مثال: 4" oninput="tOnDimChange()"></label>
+        <label>عدد الصفوف (S)<br><input type="number" id="tR" min="2" max="12" placeholder="3" oninput="tOnDimChange()"></label>
+        <label>عدد الأعمدة (M)<br><input type="number" id="tC" min="2" max="12" placeholder="4" oninput="tOnDimChange()"></label>
       </div>
       <div class="setup-grid">
         <label>تسمية المثال<br><input type="text" id="tExName" placeholder="مثال: سؤال 1"></label>
@@ -172,27 +149,27 @@ table.a-table td.assigned.has-v-line::before{display:none}
       </div>
     </div>
     <div id="tResult"></div>
-    <div id="tPdfRow" class="btn-row" style="display:none"><button class="p" onclick="tExportPDF()">📄 حفظ PDF (السؤال ثم الحل)</button></div>
+    <div id="tPdfRow" class="btn-row" style="display:none"><button class="p" onclick="tExportPDF()">📄 حفظ PDF</button></div>
   </div>
 
-  <!-- ================= ASSIGNMENT ================= -->
+  <!-- ASSIGNMENT -->
   <div id="assignment" class="screen">
-    <button class="back" onclick="open_('home')">← رجوع للقائمة الرئيسية</button>
+    <button class="back" onclick="open_('home')">← رجوع</button>
     <h2>نماذج التخصيص (Assignment — Hungarian)</h2>
     <div class="setup-card">
       <h3>إعداد المشكلة</h3>
       <div class="dims-row">
-        <label>عدد الصفوف (n)<br><input type="number" id="aR" min="2" max="10" placeholder="مثال: 3" oninput="aOnDimChange()"></label>
-        <label>عدد الأعمدة (m)<br><input type="number" id="aC" min="2" max="10" placeholder="مثال: 3" oninput="aOnDimChange()"></label>
+        <label>عدد الصفوف (n)<br><input type="number" id="aR" min="2" max="10" placeholder="3" oninput="aOnDimChange()"></label>
+        <label>عدد الأعمدة (m)<br><input type="number" id="aC" min="2" max="10" placeholder="3" oninput="aOnDimChange()"></label>
       </div>
       <div class="setup-grid">
-        <label>نوع المشكلة (الهدف)<br>
+        <label>نوع المشكلة<br>
           <select id="aType" onchange="aOnTypeChange()">
-            <option value="min">تقليل التكاليف (Minimization)</option>
-            <option value="max">تعظيم الأرباح (Maximization)</option>
+            <option value="min">تقليل التكاليف (Min)</option>
+            <option value="max">تعظيم الأرباح (Max)</option>
           </select>
         </label>
-        <label>تسمية المثال<br><input type="text" id="aExName" placeholder="مثال: سؤال التخصيص 1"></label>
+        <label>تسمية المثال<br><input type="text" id="aExName" placeholder="مثال: سؤال 1"></label>
         <div class="btn-row">
           <button class="s" onclick="aSaveExample()">💾 حفظ المثال</button>
           <button class="o" onclick="aToggleSaved()">📂 الأمثلة المحفوظة (<span id="aSavedCount">0</span>)</button>
@@ -201,29 +178,28 @@ table.a-table td.assigned.has-v-line::before{display:none}
       <div id="aSavedList" class="saved-list" style="display:none"></div>
     </div>
     <div id="aDataArea" style="display:none">
-      <h3 id="aDataTitle">إدخال البيانات (مصفوفة التكاليف)</h3>
+      <h3 id="aDataTitle">إدخال البيانات</h3>
       <div class="grid-wrap"><div id="aGrid" class="grid"></div></div>
       <div class="btn-row"><button class="p" onclick="aSolve()">🚀 حل بالطريقة المجرية</button></div>
     </div>
     <div id="aResult"></div>
-    <div id="aPdfRow" class="btn-row" style="display:none"><button class="p" onclick="aExportPDF()">📄 حفظ PDF (السؤال ثم الحل)</button></div>
+    <div id="aPdfRow" class="btn-row" style="display:none"><button class="p" onclick="aExportPDF()">📄 حفظ PDF</button></div>
   </div>
 
-  <!-- ================= NETWORK ================= -->
+  <!-- NETWORK -->
   <div id="network" class="screen">
-    <button class="back" onclick="open_('home')">← رجوع للقائمة الرئيسية</button>
+    <button class="back" onclick="open_('home')">← رجوع</button>
     <h2>تحليل الشبكات (CPM & PERT)</h2>
-
     <div class="setup-card">
       <h3>إعداد المشكلة</h3>
       <div class="setup-grid">
         <label>طريقة الحل<br>
           <select id="nMethod" onchange="nOnMethodChange()">
-            <option value="cpm">CPM — المسار الحرج (مدد محددة)</option>
+            <option value="cpm">CPM — المسار الحرج</option>
             <option value="pert">PERT — الوقت المتوقع والتباين</option>
           </select>
         </label>
-        <label>تسمية المثال<br><input type="text" id="nExName" placeholder="مثال: سؤال 3 CPM"></label>
+        <label>تسمية المثال<br><input type="text" id="nExName" placeholder="مثال: سؤال 5 PERT"></label>
         <div class="btn-row">
           <button class="s" onclick="nSaveExample()">💾 حفظ المثال</button>
           <button class="o" onclick="nToggleSaved()">📂 الأمثلة المحفوظة (<span id="nSavedCount">0</span>)</button>
@@ -231,11 +207,10 @@ table.a-table td.assigned.has-v-line::before{display:none}
       </div>
       <div id="nSavedList" class="saved-list" style="display:none"></div>
     </div>
-
     <div id="nDataArea">
       <h3>إدخال الأنشطة</h3>
       <div style="font-size:12px;color:#555;margin-bottom:8px;line-height:1.5">
-        💡 يمكنك إدخال النشاط بصيغة العقد <b>1-2</b> (مثل Q3 و Q5) وتترك الاعتماديات فارغة، أو بحرف <b>A</b> وتكتب الاعتماديات (مثل Q1, Q2, Q4).
+        💡 أدخل النشاط إما بصيغة العقد <b>1-2</b> (مثل Q3 و Q5) وتترك الاعتماديات فارغة، أو بحرف <b>A</b> وتكتب الاعتماديات (مثل Q1, Q2, Q4).
       </div>
       <div style="overflow-x:auto">
         <div id="nHead" class="act-head"></div>
@@ -247,741 +222,606 @@ table.a-table td.assigned.has-v-line::before{display:none}
         <button class="p" onclick="nSolve()">🚀 حل الشبكة</button>
       </div>
       <div id="nTargetWrap" style="display:none;margin-top:8px">
-        <label style="font-size:13px;font-weight:bold">مدة مستهدفة Ts (اختياري لحساب الاحتمال): 
-          <input type="number" id="nTargetTime" placeholder="مثال: 12" style="width:95px;padding:6px;border:1px solid #cfd8e3;border-radius:6px">
+        <label style="font-size:13px;font-weight:bold">مدة مستهدفة Ts (اختياري): 
+          <input type="number" id="nTargetTime" placeholder="12" style="width:90px;padding:6px;border:1px solid #cfd8e3;border-radius:6px">
         </label>
       </div>
     </div>
-
     <div id="nResult"></div>
-    <div id="nPdfRow" class="btn-row" style="display:none"><button class="p" onclick="nExportPDF()">📄 حفظ PDF (السؤال ثم الحل)</button></div>
+    <div id="nPdfRow" class="btn-row" style="display:none"><button class="p" onclick="nExportPDF()">📄 حفظ PDF</button></div>
   </div>
 </div>
 
 <div id="printArea"></div>
 
 <script>
-/* ================= COMMON ================= */
-function open_(id){
-  document.querySelectorAll('.screen').forEach(e=>e.classList.remove('on'));
-  document.getElementById(id).classList.add('on');
-  window.scrollTo(0,0);
-}
-function escapeHtml(s){
-  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-function rowLabel(i){
-  let s = ''; i++;
-  while(i > 0){ let r = (i - 1) % 26; s = String.fromCharCode(65 + r) + s; i = Math.floor((i - 1) / 26); }
-  return s;
-}
-function toEnDigits(str){
-  return String(str)
-    .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
-    .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
-}
+function open_(id){document.querySelectorAll('.screen').forEach(e=>e.classList.remove('on'));document.getElementById(id).classList.add('on');window.scrollTo(0,0);}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function rowLabel(i){let s='';i++;while(i>0){let r=(i-1)%26;s=String.fromCharCode(65+r)+s;i=Math.floor((i-1)/26);}return s;}
+function toEn(s){return String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[_–—−]/g,'-');}
 
-/* ================= 1) TRANSPORTATION MODULE ================= */
-const T_METHODS = {
-  nw: 'طريقة الركن الشمالي الغربي (Northwest-Corner Method)',
-  lc: 'طريقة أقل تكلفة (Least-Cost Method)',
-  vam: 'طريقة فوغل التقريبية (Vogel Approximation Method - VAM)'
-};
-const T_STORAGE_KEY = 'qsb_transport_examples_v2';
-let tLastSolvedData = null;
+/* ================= 1) TRANSPORTATION ================= */
+const T_METHODS={nw:'طريقة الركن الشمالي الغربي (NW)',lc:'طريقة أقل تكلفة (Least-Cost)',vam:'طريقة فوغل التقريبية (VAM)'};
+const T_KEY='qsb_transport_v2';let tLast=null;
 
-function tReadGridData(){
-  const sEls = document.querySelectorAll('#tGrid .ss');
-  const dEls = document.querySelectorAll('#tGrid .dd');
-  const R = sEls.length, C = dEls.length;
-  if(!R || !C) return null;
-  const costs = [], sup = [], dem = [];
-  for(let i=0;i<R;i++){
-    costs.push([]);
-    for(let j=0;j<C;j++){
-      const el = document.querySelector(`#tGrid .cc[data-i="${i}"][data-j="${j}"]`);
-      costs[i].push(el ? (+el.value || 0) : 0);
-    }
-    const se = document.querySelector(`#tGrid .ss[data-i="${i}"]`);
-    sup.push(se ? (+se.value || 0) : 0);
-  }
-  for(let j=0;j<C;j++){
-    const de = document.querySelector(`#tGrid .dd[data-j="${j}"]`);
-    dem.push(de ? (+de.value || 0) : 0);
-  }
-  return { R, C, costs, sup, dem };
+function tReadGrid(){
+  const sEls=document.querySelectorAll('#tGrid .ss'),dEls=document.querySelectorAll('#tGrid .dd');
+  const R=sEls.length,C=dEls.length;if(!R||!C)return null;
+  const costs=[],sup=[],dem=[];
+  for(let i=0;i<R;i++){costs.push([]);for(let j=0;j<C;j++){const el=document.querySelector(`#tGrid .cc[data-i="${i}"][data-j="${j}"]`);costs[i].push(el?+el.value||0:0);}const se=document.querySelector(`#tGrid .ss[data-i="${i}"]`);sup.push(se?+se.value||0:0);}
+  for(let j=0;j<C;j++){const de=document.querySelector(`#tGrid .dd[data-j="${j}"]`);dem.push(de?+de.value||0:0);}
+  return {R,C,costs,sup,dem};
 }
-function tBuildGrid(R, C, prev){
-  const g = document.getElementById('tGrid');
-  let html = `<div style="display:grid;grid-template-columns:52px repeat(${C}, 64px) 70px;gap:5px;align-items:center">`;
-  html += `<div class="lbl"></div>`;
-  for(let j=0;j<C;j++) html += `<div class="lbl">M${j+1}</div>`;
-  html += `<div class="lbl">Supply</div>`;
+function tBuildGrid(R,C,prev){
+  const g=document.getElementById('tGrid');
+  let h=`<div style="display:grid;grid-template-columns:52px repeat(${C},64px) 70px;gap:5px;align-items:center"><div class="lbl"></div>`;
+  for(let j=0;j<C;j++)h+=`<div class="lbl">M${j+1}</div>`;
+  h+=`<div class="lbl">Supply</div>`;
   for(let i=0;i<R;i++){
-    html += `<div class="lbl">S${i+1}</div>`;
-    for(let j=0;j<C;j++){
-      let val = (prev && prev.costs && prev.costs[i] && prev.costs[i][j] !== undefined && prev.costs[i][j] !== 0) ? prev.costs[i][j] : '';
-      html += `<input type="number" class="cc" data-i="${i}" data-j="${j}" value="${val}" placeholder="0" oninput="tClearResult()">`;
-    }
-    let sVal = (prev && prev.sup && prev.sup[i] !== undefined && prev.sup[i] !== 0) ? prev.sup[i] : '';
-    html += `<input type="number" class="ss" data-i="${i}" value="${sVal}" placeholder="0" oninput="tClearResult()">`;
+    h+=`<div class="lbl">S${i+1}</div>`;
+    for(let j=0;j<C;j++){let v=(prev&&prev.costs&&prev.costs[i]&&prev.costs[i][j]!==undefined&&prev.costs[i][j]!==0)?prev.costs[i][j]:'';h+=`<input type="number" class="cc" data-i="${i}" data-j="${j}" value="${v}" placeholder="0" oninput="tClear()">`;}
+    let sv=(prev&&prev.sup&&prev.sup[i]!==undefined&&prev.sup[i]!==0)?prev.sup[i]:'';
+    h+=`<input type="number" class="ss" data-i="${i}" value="${sv}" placeholder="0" oninput="tClear()">`;
   }
-  html += `<div class="lbl">Demand</div>`;
-  for(let j=0;j<C;j++){
-    let dVal = (prev && prev.dem && prev.dem[j] !== undefined && prev.dem[j] !== 0) ? prev.dem[j] : '';
-    html += `<input type="number" class="dd" data-j="${j}" value="${dVal}" placeholder="0" oninput="tClearResult()">`;
-  }
-  html += `<div class="lbl"></div></div>`;
-  g.innerHTML = html;
+  h+=`<div class="lbl">Demand</div>`;
+  for(let j=0;j<C;j++){let dv=(prev&&prev.dem&&prev.dem[j]!==undefined&&prev.dem[j]!==0)?prev.dem[j]:'';h+=`<input type="number" class="dd" data-j="${j}" value="${dv}" placeholder="0" oninput="tClear()">`;}
+  g.innerHTML=h+`<div class="lbl"></div></div>`;
 }
 function tOnDimChange(){
-  tClearResult();
-  const Rraw = document.getElementById('tR').value.trim();
-  const Craw = document.getElementById('tC').value.trim();
-  const R = parseInt(Rraw, 10), C = parseInt(Craw, 10);
-  if(!Rraw || !Craw || isNaN(R) || isNaN(C) || R < 2 || R > 12 || C < 2 || C > 12){
-    document.getElementById('tDataArea').style.display = 'none';
-    document.getElementById('tGrid').innerHTML = '';
-    return;
-  }
-  const prev = tReadGridData();
-  tBuildGrid(R, C, prev);
-  document.getElementById('tDataArea').style.display = 'block';
+  tClear();const Rraw=document.getElementById('tR').value.trim(),Craw=document.getElementById('tC').value.trim();
+  const R=parseInt(Rraw,10),C=parseInt(Craw,10);
+  if(!Rraw||!Craw||isNaN(R)||isNaN(C)||R<2||R>12||C<2||C>12){document.getElementById('tDataArea').style.display='none';document.getElementById('tGrid').innerHTML='';return;}
+  tBuildGrid(R,C,tReadGrid());document.getElementById('tDataArea').style.display='block';
 }
-function tClearResult(){
-  document.getElementById('tResult').innerHTML = '';
-  document.getElementById('tPdfRow').style.display = 'none';
-  tLastSolvedData = null;
-}
-function tLoadSaved(){ try{ return JSON.parse(localStorage.getItem(T_STORAGE_KEY)||'[]'); }catch(e){ return []; } }
-function tStoreSaved(a){ try{ localStorage.setItem(T_STORAGE_KEY, JSON.stringify(a)); }catch(e){} }
-function tUpdateSavedCount(){ document.getElementById('tSavedCount').textContent = tLoadSaved().length; }
+function tClear(){document.getElementById('tResult').innerHTML='';document.getElementById('tPdfRow').style.display='none';tLast=null;}
+function tLoad(){try{return JSON.parse(localStorage.getItem(T_KEY)||'[]');}catch(e){return[];}}
+function tStore(a){try{localStorage.setItem(T_KEY,JSON.stringify(a));}catch(e){}}
+function tCount(){document.getElementById('tSavedCount').textContent=tLoad().length;}
 function tSaveExample(){
-  const d = tReadGridData();
-  if(!d){ alert('أدخل الصفوف والأعمدة أولاً.'); return; }
-  let name = document.getElementById('tExName').value.trim() || ('مثال نقل ' + new Date().toLocaleString('ar-IQ'));
-  const list = tLoadSaved();
-  list.unshift({ id:'t_'+Date.now()+'_'+Math.floor(Math.random()*9999), name, R:d.R, C:d.C, costs:d.costs, sup:d.sup, dem:d.dem, savedAt:Date.now() });
-  if(list.length > 60) list.length = 60;
-  tStoreSaved(list); tUpdateSavedCount();
-  alert('✅ تم حفظ المثال: ' + name);
-  if(document.getElementById('tSavedList').style.display !== 'none') tRenderSaved();
+  const d=tReadGrid();if(!d){alert('أدخل الصفوف والأعمدة أولاً.');return;}
+  const name=document.getElementById('tExName').value.trim()||('مثال نقل '+new Date().toLocaleString('ar-IQ'));
+  const list=tLoad();list.unshift({id:'t_'+Date.now()+'_'+Math.floor(Math.random()*9999),name,R:d.R,C:d.C,costs:d.costs,sup:d.sup,dem:d.dem,savedAt:Date.now()});
+  if(list.length>60)list.length=60;tStore(list);tCount();alert('✅ تم حفظ: '+name);
+  if(document.getElementById('tSavedList').style.display!=='none')tRenderSaved();
 }
-function tToggleSaved(){
-  const el = document.getElementById('tSavedList');
-  if(el.style.display === 'none' || !el.style.display){ el.style.display='grid'; tRenderSaved(); }
-  else el.style.display='none';
-}
+function tToggleSaved(){const el=document.getElementById('tSavedList');if(el.style.display==='none'||!el.style.display){el.style.display='grid';tRenderSaved();}else el.style.display='none';}
 function tRenderSaved(){
-  const el = document.getElementById('tSavedList'), list = tLoadSaved();
-  if(!list.length){ el.innerHTML = '<div style="color:#666;font-size:13px;padding:6px">لا توجد أمثلة محفوظة.</div>'; return; }
-  el.innerHTML = list.map(it => `<div class="saved-item"><div style="min-width:0"><b>${escapeHtml(it.name)}</b><br><small>${it.R}×${it.C} — ${new Date(it.savedAt).toLocaleString('ar-IQ')}</small></div><div class="actions"><button class="o" onclick="tLoadSavedExample('${it.id}')">تحميل</button><button class="o danger" onclick="tDeleteSavedExample('${it.id}')">حذف</button></div></div>`).join('');
+  const el=document.getElementById('tSavedList'),list=tLoad();
+  if(!list.length){el.innerHTML='<div style="color:#666;font-size:13px;padding:6px">لا توجد أمثلة محفوظة.</div>';return;}
+  el.innerHTML=list.map(it=>`<div class="saved-item"><div><b>${esc(it.name)}</b><br><small>${it.R}×${it.C} — ${new Date(it.savedAt).toLocaleString('ar-IQ')}</small></div><div class="actions"><button class="o" onclick="tLoadEx('${it.id}')">تحميل</button><button class="o danger" onclick="tDelEx('${it.id}')">حذف</button></div></div>`).join('');
 }
-function tLoadSavedExample(id){
-  const it = tLoadSaved().find(x=>x.id===id); if(!it) return;
-  document.getElementById('tR').value = it.R;
-  document.getElementById('tC').value = it.C;
-  document.getElementById('tExName').value = it.name;
-  tBuildGrid(it.R, it.C, it);
-  document.getElementById('tDataArea').style.display = 'block';
-  document.getElementById('tSavedList').style.display = 'none';
-  tClearResult(); tSolveAll();
-}
-function tDeleteSavedExample(id){
-  if(!confirm('حذف هذا المثال؟')) return;
-  tStoreSaved(tLoadSaved().filter(x=>x.id!==id));
-  tUpdateSavedCount(); tRenderSaved();
-}
-function tCloneMat(m){ return m.map(r=>r?[...r]:null); }
-function tCloneHist(h){ return h.map(a=>[...a]); }
-function tTotalVal(a,c){
-  let t=0; for(let i=0;i<a.length;i++) for(let j=0;j<a[0].length;j++) if(a[i][j]!=null && a[i][j]>0) t += a[i][j]*c[i][j]; return t;
-}
-function tAddEps(costs, alloc, occ, steps, supHist, demHist){
-  const R = costs.length, C = costs[0].length, req = R+C-1;
-  if(occ >= req) return occ;
-  let best = { i:-1, j:-1, cost:Infinity };
-  for(let r=0;r<R;r++) for(let c=0;c<C;c++) if(alloc[r][c]==null && costs[r][c] < best.cost) best={i:r,j:c,cost:costs[r][c]};
-  if(best.i === -1) return occ;
-  alloc[best.i][best.j] = 0; occ++;
-  steps.push({
-    title:`معالجة التدهور (Degeneracy): إضافة ε ≅ 0`,
-    desc:`عدد الحلول الأساسية = ${occ-1} < (m+n-1=${req}). الحل متدهور. نضيف ε≅0 في أقل خلية غير مستخدمة (S${best.i+1}, M${best.j+1}) بتكلفة ${best.cost}.`,
-    snap:tCloneMat(alloc), supHist:tCloneHist(supHist), demHist:tCloneHist(demHist), isEps:{i:best.i,j:best.j}
-  });
+function tLoadEx(id){const it=tLoad().find(x=>x.id===id);if(!it)return;document.getElementById('tR').value=it.R;document.getElementById('tC').value=it.C;document.getElementById('tExName').value=it.name;tBuildGrid(it.R,it.C,it);document.getElementById('tDataArea').style.display='block';document.getElementById('tSavedList').style.display='none';tClear();tSolveAll();}
+function tDelEx(id){if(!confirm('حذف المثال؟'))return;tStore(tLoad().filter(x=>x.id!==id));tCount();tRenderSaved();}
+function tClone(m){return m.map(r=>r?[...r]:null);}function tCloneH(h){return h.map(a=>[...a]);}
+function tTotal(a,c){let t=0;for(let i=0;i<a.length;i++)for(let j=0;j<a[0].length;j++)if(a[i][j]!=null&&a[i][j]>0)t+=a[i][j]*c[i][j];return t;}
+function tAddEps(costs,alloc,occ,steps,sh,dh){
+  const R=costs.length,C=costs[0].length,req=R+C-1;if(occ>=req)return occ;
+  let best={i:-1,j:-1,cost:Infinity};for(let r=0;r<R;r++)for(let c=0;c<C;c++)if(alloc[r][c]==null&&costs[r][c]<best.cost)best={i:r,j:c,cost:costs[r][c]};
+  if(best.i===-1)return occ;alloc[best.i][best.j]=0;occ++;
+  steps.push({title:'معالجة التدهور: إضافة ε ≅ 0',desc:`الخلايا (${occ-1}) < (m+n-1=${req}). نضيف ε في أقل خلية غير مستخدمة (S${best.i+1}, M${best.j+1}).`,snap:tClone(alloc),sh:tCloneH(sh),dh:tCloneH(dh),isEps:{i:best.i,j:best.j}});
   return occ;
 }
-function tSolveNW(costs, sup, dem){
-  const R=costs.length, C=costs[0].length;
-  const alloc = Array.from({length:R},()=>Array(C).fill(null));
-  const ss=[...sup], dd=[...dem], supHist=sup.map(v=>[v]), demHist=dem.map(v=>[v]), steps=[];
-  let i=0, j=0, occ=0;
-  while(i<R && j<C){
-    if(ss[i]===0 && dd[j]===0){ i++; j++; continue; }
-    const s=ss[i], d=dd[j], cost=costs[i][j], qty=Math.min(s,d);
-    if(qty<=0){ if(ss[i]===0)i++; else j++; continue; }
-    alloc[i][j]=qty; occ++; ss[i]-=qty; dd[j]-=qty;
-    supHist[i].push(ss[i]); demHist[j].push(dd[j]);
-    let desc = `نبدأ من الخلية (S${i+1}, M${j+1}) بتكلفة ${cost}. العرض=${s}، الطلب=${d} → نخصص ${qty}.`;
-    if(ss[i]===0 && dd[j]===0) desc += ` استُنفد العرض والطلب معاً.`;
-    else if(ss[i]===0) desc += ` يُشطب عرض S${i+1}.`;
-    else desc += ` يُشطب طلب M${j+1}.`;
-    steps.push({title:`المرحلة ${steps.length+1}: (S${i+1}, M${j+1}) = ${qty}`, desc, snap:tCloneMat(alloc), supHist:tCloneHist(supHist), demHist:tCloneHist(demHist), hl:{i,j}});
-    if(ss[i]===0 && dd[j]===0){ i++; j++; } else if(ss[i]===0) i++; else j++;
+function tNW(costs,sup,dem){
+  const R=costs.length,C=costs[0].length,alloc=Array.from({length:R},()=>Array(C).fill(null));
+  const ss=[...sup],dd=[...dem],sh=sup.map(v=>[v]),dh=dem.map(v=>[v]),steps=[];let i=0,j=0,occ=0;
+  while(i<R&&j<C){
+    if(ss[i]===0&&dd[j]===0){i++;j++;continue;}
+    const s=ss[i],d=dd[j],q=Math.min(s,d);if(q<=0){if(ss[i]===0)i++;else j++;continue;}
+    alloc[i][j]=q;occ++;ss[i]-=q;dd[j]-=q;sh[i].push(ss[i]);dh[j].push(dd[j]);
+    steps.push({title:`المرحلة ${steps.length+1}: (S${i+1}, M${j+1}) = ${q}`,desc:`تكلفة ${costs[i][j]}، العرض=${s}، الطلب=${d} → ${q}.`,snap:tClone(alloc),sh:tCloneH(sh),dh:tCloneH(dh),hl:{i,j}});
+    if(ss[i]===0&&dd[j]===0){i++;j++;}else if(ss[i]===0)i++;else j++;
   }
-  occ = tAddEps(costs, alloc, occ, steps, supHist, demHist);
-  return { alloc, occ, steps, total:tTotalVal(alloc,costs), supHist, demHist };
+  occ=tAddEps(costs,alloc,occ,steps,sh,dh);return{alloc,occ,steps,total:tTotal(alloc,costs),sh,dh};
 }
-function tSolveLC(costs, sup, dem){
-  const R=costs.length, C=costs[0].length;
-  const alloc = Array.from({length:R},()=>Array(C).fill(null));
-  const ss=[...sup], dd=[...dem], supHist=sup.map(v=>[v]), demHist=dem.map(v=>[v]), steps=[];
-  let occ=0;
-  const cells=[]; for(let i=0;i<R;i++) for(let j=0;j<C;j++) cells.push({i,j,cost:costs[i][j]});
+function tLC(costs,sup,dem){
+  const R=costs.length,C=costs[0].length,alloc=Array.from({length:R},()=>Array(C).fill(null));
+  const ss=[...sup],dd=[...dem],sh=sup.map(v=>[v]),dh=dem.map(v=>[v]),steps=[];let occ=0;
+  const cells=[];for(let i=0;i<R;i++)for(let j=0;j<C;j++)cells.push({i,j,cost:costs[i][j]});
   cells.sort((a,b)=>a.cost-b.cost||a.i-b.i||a.j-b.j);
-  for(const cell of cells){
-    if(ss[cell.i]<=0 || dd[cell.j]<=0) continue;
-    const s=ss[cell.i], d=dd[cell.j], qty=Math.min(s,d);
-    alloc[cell.i][cell.j]=qty; occ++; ss[cell.i]-=qty; dd[cell.j]-=qty;
-    supHist[cell.i].push(ss[cell.i]); demHist[cell.j].push(dd[cell.j]);
-    let desc = `أقل تكلفة متاحة (S${cell.i+1}, M${cell.j+1}) = ${cell.cost}. العرض=${s}، الطلب=${d} → نخصص ${qty}.`;
-    if(ss[cell.i]===0) desc += ` يُشطب عرض S${cell.i+1}.`;
-    if(dd[cell.j]===0) desc += ` يُشطب طلب M${cell.j+1}.`;
-    steps.push({title:`المرحلة ${steps.length+1}: (S${cell.i+1}, M${cell.j+1}) = ${qty}`, desc, snap:tCloneMat(alloc), supHist:tCloneHist(supHist), demHist:tCloneHist(demHist), hl:{i:cell.i,j:cell.j}});
+  for(const c of cells){
+    if(ss[c.i]<=0||dd[c.j]<=0)continue;
+    const q=Math.min(ss[c.i],dd[c.j]);alloc[c.i][c.j]=q;occ++;ss[c.i]-=q;dd[c.j]-=q;sh[c.i].push(ss[c.i]);dh[c.j].push(dd[c.j]);
+    steps.push({title:`المرحلة ${steps.length+1}: (S${c.i+1}, M${c.j+1}) = ${q}`,desc:`أقل تكلفة ${c.cost} → ${q}.`,snap:tClone(alloc),sh:tCloneH(sh),dh:tCloneH(dh),hl:{i:c.i,j:c.j}});
   }
-  occ = tAddEps(costs, alloc, occ, steps, supHist, demHist);
-  return { alloc, occ, steps, total:tTotalVal(alloc,costs), supHist, demHist };
+  occ=tAddEps(costs,alloc,occ,steps,sh,dh);return{alloc,occ,steps,total:tTotal(alloc,costs),sh,dh};
 }
-function tSolveVAM(costs, sup, dem){
-  const R=costs.length, C=costs[0].length;
-  const alloc = Array.from({length:R},()=>Array(C).fill(null));
-  const ss=[...sup], dd=[...dem], supHist=sup.map(v=>[v]), demHist=dem.map(v=>[v]), steps=[];
-  let occ=0, guard=0;
-  while(ss.some(x=>x>0) && dd.some(x=>x>0) && guard++<200){
-    const rp=Array(R).fill(-1);
-    for(let i=0;i<R;i++){ if(ss[i]<=0)continue; const v=[]; for(let j=0;j<C;j++) if(dd[j]>0) v.push(costs[i][j]); if(!v.length)continue; v.sort((a,b)=>a-b); rp[i]=v.length>=2?v[1]-v[0]:v[0]; }
-    const cp=Array(C).fill(-1);
-    for(let j=0;j<C;j++){ if(dd[j]<=0)continue; const v=[]; for(let i=0;i<R;i++) if(ss[i]>0) v.push(costs[i][j]); if(!v.length)continue; v.sort((a,b)=>a-b); cp[j]=v.length>=2?v[1]-v[0]:v[0]; }
-    let bp=-1, isRow=true, idx=-1;
-    for(let i=0;i<R;i++) if(rp[i]>bp){ bp=rp[i]; isRow=true; idx=i; }
-    for(let j=0;j<C;j++) if(cp[j]>bp){ bp=cp[j]; isRow=false; idx=j; }
-    if(bp<0) break;
+function tVAM(costs,sup,dem){
+  const R=costs.length,C=costs[0].length,alloc=Array.from({length:R},()=>Array(C).fill(null));
+  const ss=[...sup],dd=[...dem],sh=sup.map(v=>[v]),dh=dem.map(v=>[v]),steps=[];let occ=0,g=0;
+  while(ss.some(x=>x>0)&&dd.some(x=>x>0)&&g++<200){
+    const rp=Array(R).fill(-1);for(let i=0;i<R;i++){if(ss[i]<=0)continue;const v=[];for(let j=0;j<C;j++)if(dd[j]>0)v.push(costs[i][j]);if(!v.length)continue;v.sort((a,b)=>a-b);rp[i]=v.length>=2?v[1]-v[0]:v[0];}
+    const cp=Array(C).fill(-1);for(let j=0;j<C;j++){if(dd[j]<=0)continue;const v=[];for(let i=0;i<R;i++)if(ss[i]>0)v.push(costs[i][j]);if(!v.length)continue;v.sort((a,b)=>a-b);cp[j]=v.length>=2?v[1]-v[0]:v[0];}
+    let bp=-1,isRow=true,idx=-1;for(let i=0;i<R;i++)if(rp[i]>bp){bp=rp[i];isRow=true;idx=i;}for(let j=0;j<C;j++)if(cp[j]>bp){bp=cp[j];isRow=false;idx=j;}
+    if(bp<0)break;
     let i=-1,j=-1,mc=Infinity;
-    if(isRow){ i=idx; for(let c=0;c<C;c++) if(dd[c]>0 && costs[i][c]<mc){mc=costs[i][c];j=c;} }
-    else { j=idx; for(let r=0;r<R;r++) if(ss[r]>0 && costs[r][j]<mc){mc=costs[r][j];i=r;} }
-    if(i===-1||j===-1) break;
-    const s=ss[i], d=dd[j], qty=Math.min(s,d); if(qty<=0) break;
-    alloc[i][j]=qty; occ++; ss[i]-=qty; dd[j]-=qty;
-    supHist[i].push(ss[i]); demHist[j].push(dd[j]);
-    let desc = `جزاءات الصفوف [${rp.map((v,k)=>ss[k]>0?v:'-').join(',')}] | الأعمدة [${cp.map((v,k)=>dd[k]>0?v:'-').join(',')}]. أكبر جزاء=${bp} في ${isRow?'S'+(i+1):'M'+(j+1)}. أقل تكلفة (S${i+1},M${j+1})=${mc} → نخصص ${qty}.`;
-    steps.push({title:`المرحلة ${steps.length+1}: فوغل → (S${i+1}, M${j+1}) = ${qty}`, desc, snap:tCloneMat(alloc), supHist:tCloneHist(supHist), demHist:tCloneHist(demHist), hl:{i,j}});
+    if(isRow){i=idx;for(let c=0;c<C;c++)if(dd[c]>0&&costs[i][c]<mc){mc=costs[i][c];j=c;}}
+    else{j=idx;for(let r=0;r<R;r++)if(ss[r]>0&&costs[r][j]<mc){mc=costs[r][j];i=r;}}
+    if(i===-1||j===-1)break;const q=Math.min(ss[i],dd[j]);if(q<=0)break;
+    alloc[i][j]=q;occ++;ss[i]-=q;dd[j]-=q;sh[i].push(ss[i]);dh[j].push(dd[j]);
+    steps.push({title:`المرحلة ${steps.length+1}: فوغل → (S${i+1}, M${j+1}) = ${q}`,desc:`أكبر جزاء=${bp}، أقل تكلفة=${mc} → ${q}.`,snap:tClone(alloc),sh:tCloneH(sh),dh:tCloneH(dh),hl:{i,j}});
   }
-  occ = tAddEps(costs, alloc, occ, steps, supHist, demHist);
-  return { alloc, occ, steps, total:tTotalVal(alloc,costs), supHist, demHist };
+  occ=tAddEps(costs,alloc,occ,steps,sh,dh);return{alloc,occ,steps,total:tTotal(alloc,costs),sh,dh};
 }
-function tRenderHist(arr){
-  return arr.map((v,idx)=> idx===arr.length-1 ? `<span class="h-curr ${v===0?'zero':''}">${v}</span>` : `<span class="h-prev">${v}</span>`).join(' ');
-}
-function tRenderTable(costs, sup, dem, alloc, supHist, demHist, opts={}){
-  const R=costs.length, C=costs[0].length;
+function tHist(a){return a.map((v,k)=>k===a.length-1?`<span class="h-curr ${v===0?'zero':''}">${v}</span>`:`<span class="h-prev">${v}</span>`).join(' ');}
+function tTable(costs,sup,dem,alloc,sh,dh,hl){
+  const R=costs.length,C=costs[0].length;
   let h='<div class="table-wrap"><table class="t-table"><thead><tr><th>From / To</th>';
-  for(let j=0;j<C;j++) h+=`<th>M${j+1}</th>`;
-  h+='<th>Supply (العرض)</th></tr></thead><tbody>';
+  for(let j=0;j<C;j++)h+=`<th>M${j+1}</th>`;h+='<th>Supply</th></tr></thead><tbody>';
   for(let i=0;i<R;i++){
     h+=`<tr><th>S${i+1}</th>`;
     for(let j=0;j<C;j++){
-      const v=alloc[i][j]; let cls='', disp='/';
-      if(v!=null){ if(v===0){cls='eps';disp='ε ≅ 0';} else {cls='alloc';disp=v;} }
-      const isHl = opts.hl && opts.hl.i===i && opts.hl.j===j;
+      const v=alloc[i][j];let cls='',disp='/';
+      if(v!=null){if(v===0){cls='eps';disp='ε≅0';}else{cls='alloc';disp=v;}}
+      const isHl=hl&&hl.i===i&&hl.j===j;
       h+=`<td class="${cls} ${isHl?'hl-cell':''}"><div class="duo"><span class="c-cost">${costs[i][j]}</span><span class="c-alloc">${disp}</span></div></td>`;
     }
-    h+=`<td class="hist-td">${tRenderHist(supHist?supHist[i]:[sup[i]])}</td></tr>`;
+    h+=`<td class="hist-td">${tHist(sh?sh[i]:[sup[i]])}</td></tr>`;
   }
-  h+='<tr><th>Demand (الطلب)</th>';
-  for(let j=0;j<C;j++) h+=`<td class="hist-td">${tRenderHist(demHist?demHist[j]:[dem[j]])}</td>`;
-  h+=`<td class="hist-td"><b>${sup.reduce((a,b)=>a+b,0)}</b></td></tr></tbody></table></div>`;
-  return h;
+  h+='<tr><th>Demand</th>';for(let j=0;j<C;j++)h+=`<td class="hist-td">${tHist(dh?dh[j]:[dem[j]])}</td>`;
+  return h+`<td class="hist-td"><b>${sup.reduce((a,b)=>a+b,0)}</b></td></tr></tbody></table></div>`;
 }
-function tRenderMethod(key, costs, sup, dem, res, isBest=false){
-  const R=costs.length, C=costs[0].length, req=R+C-1, deg=res.occ<req;
-  let h=`<div class="method-box"><div class="method-title"><span>${T_METHODS[key]}</span><span>${isBest?'🏆 الأفضل':''}</span></div>`;
-  h+=tRenderTable(costs,sup,dem,res.alloc,res.supHist,res.demHist,{});
-  h+=`<div class="summary ${deg?'deg':''} ${isBest?'best':''}"><strong>إجمالي التكلفة الدنيا (Min Z): ${res.total.toFixed(0)}$</strong><br>الخلايا المشغولة: ${res.occ} / المطلوب: ${req}<br>${deg?'⚠️ متدهور (ε)':'✅ غير متدهور'}</div>`;
-  h+=`<h3>خطوات الحل:</h3>`;
-  res.steps.forEach(st=>{
-    h+=`<div class="step-card"><div class="step-head">${st.title}</div><div class="step-desc">${st.desc}</div>${tRenderTable(costs,sup,dem,st.snap,st.supHist,st.demHist,{hl:st.hl})}</div>`;
-  });
-  return h+`</div>`;
+function tRenderMethod(k,costs,sup,dem,res,best){
+  const R=costs.length,C=costs[0].length,req=R+C-1,deg=res.occ<req;
+  let h=`<div class="method-box"><div class="method-title"><span>${T_METHODS[k]}</span><span>${best?'🏆 الأفضل':''}</span></div>`;
+  h+=tTable(costs,sup,dem,res.alloc,res.sh,res.dh);
+  h+=`<div class="summary ${deg?'deg':''} ${best?'best':''}"><strong>Min Z = ${res.total.toFixed(0)}$</strong><br>الخلايا: ${res.occ}/${req} — ${deg?'⚠️ متدهور (ε)':'✅ غير متدهور'}</div><h3>الخطوات:</h3>`;
+  res.steps.forEach(st=>{h+=`<div class="step-card"><div class="step-head">${st.title}</div><div class="step-desc">${st.desc}</div>${tTable(costs,sup,dem,st.snap,st.sh,st.dh,st.hl)}</div>`;});
+  return h+'</div>';
 }
-function tSolveSingle(key){
-  const data=tReadGridData(); if(!data){ alert('أدخل البيانات أولاً'); return; }
-  const ts=data.sup.reduce((a,b)=>a+b,0), td=data.dem.reduce((a,b)=>a+b,0);
-  if(Math.abs(ts-td)>0.001){ document.getElementById('tResult').innerHTML=`<div class="summary deg">⚠️ غير متوازنة: العرض ${ts} ≠ الطلب ${td}</div>`; document.getElementById('tPdfRow').style.display='none'; return; }
-  const res = key==='nw'?tSolveNW(data.costs,data.sup,data.dem):key==='lc'?tSolveLC(data.costs,data.sup,data.dem):tSolveVAM(data.costs,data.sup,data.dem);
-  tLastSolvedData = { data, results:{[key]:res}, keys:[key] };
-  document.getElementById('tResult').innerHTML = tRenderMethod(key,data.costs,data.sup,data.dem,res,true);
-  document.getElementById('tPdfRow').style.display='block';
-  document.getElementById('tResult').scrollIntoView({behavior:'smooth',block:'start'});
+function tSolveSingle(k){
+  const data=tReadGrid();if(!data){alert('أدخل البيانات');return;}
+  const ts=data.sup.reduce((a,b)=>a+b,0),td=data.dem.reduce((a,b)=>a+b,0);
+  if(Math.abs(ts-td)>0.001){document.getElementById('tResult').innerHTML='<div class="summary deg">⚠️ غير متوازنة</div>';return;}
+  const res=k==='nw'?tNW(data.costs,data.sup,data.dem):k==='lc'?tLC(data.costs,data.sup,data.dem):tVAM(data.costs,data.sup,data.dem);
+  tLast={data,results:{[k]:res},keys:[k]};document.getElementById('tResult').innerHTML=tRenderMethod(k,data.costs,data.sup,data.dem,res,true);
+  document.getElementById('tPdfRow').style.display='block';document.getElementById('tResult').scrollIntoView({behavior:'smooth'});
 }
 function tSolveAll(){
-  const data=tReadGridData(); if(!data){ alert('أدخل البيانات أولاً'); return; }
-  const ts=data.sup.reduce((a,b)=>a+b,0), td=data.dem.reduce((a,b)=>a+b,0);
-  if(Math.abs(ts-td)>0.001){ document.getElementById('tResult').innerHTML=`<div class="summary deg">⚠️ غير متوازنة: العرض ${ts} ≠ الطلب ${td}</div>`; document.getElementById('tPdfRow').style.display='none'; return; }
-  const results = { nw:tSolveNW(data.costs,data.sup,data.dem), lc:tSolveLC(data.costs,data.sup,data.dem), vam:tSolveVAM(data.costs,data.sup,data.dem) };
-  const keys=['nw','lc','vam'], minC = Math.min(results.nw.total,results.lc.total,results.vam.total);
-  let h=`<h2>مقارنة الطرق الثلاث</h2><table class="comparison-table"><thead><tr><th>الطريقة</th><th>التكلفة</th><th>الخلايا</th><th>الحالة</th></tr></thead><tbody>`;
-  keys.forEach(k=>{
-    const win=results[k].total===minC, deg=results[k].occ<data.R+data.C-1;
-    h+=`<tr class="${win?'win':''}"><td>${T_METHODS[k]}</td><td>${results[k].total.toFixed(0)} ${win?'🏆':''}</td><td>${results[k].occ}/${data.R+data.C-1}</td><td>${deg?'متدهور':'غير متدهور'}</td></tr>`;
-  });
-  h+='</tbody></table>';
-  keys.forEach(k=>{ h += tRenderMethod(k,data.costs,data.sup,data.dem,results[k],results[k].total===minC); });
-  tLastSolvedData = { data, results, keys };
-  document.getElementById('tResult').innerHTML=h;
-  document.getElementById('tPdfRow').style.display='block';
-  document.getElementById('tResult').scrollIntoView({behavior:'smooth',block:'start'});
+  const data=tReadGrid();if(!data){alert('أدخل البيانات');return;}
+  const ts=data.sup.reduce((a,b)=>a+b,0),td=data.dem.reduce((a,b)=>a+b,0);
+  if(Math.abs(ts-td)>0.001){document.getElementById('tResult').innerHTML='<div class="summary deg">⚠️ غير متوازنة</div>';return;}
+  const results={nw:tNW(data.costs,data.sup,data.dem),lc:tLC(data.costs,data.sup,data.dem),vam:tVAM(data.costs,data.sup,data.dem)};
+  const keys=['nw','lc','vam'],minC=Math.min(results.nw.total,results.lc.total,results.vam.total);
+  let h='<h2>مقارنة الطرق</h2><table class="comparison-table"><thead><tr><th>الطريقة</th><th>التكلفة</th><th>الخلايا</th></tr></thead><tbody>';
+  keys.forEach(k=>{const w=results[k].total===minC;h+=`<tr class="${w?'win':''}"><td>${T_METHODS[k]}</td><td>${results[k].total.toFixed(0)} ${w?'🏆':''}</td><td>${results[k].occ}/${data.R+data.C-1}</td></tr>`;});
+  h+='</tbody></table>';keys.forEach(k=>h+=tRenderMethod(k,data.costs,data.sup,data.dem,results[k],results[k].total===minC));
+  tLast={data,results,keys};document.getElementById('tResult').innerHTML=h;
+  document.getElementById('tPdfRow').style.display='block';document.getElementById('tResult').scrollIntoView({behavior:'smooth'});
 }
 function tExportPDF(){
-  if(!tLastSolvedData) return;
-  const { data, results, keys } = tLastSolvedData;
-  const { costs, sup, dem, R, C } = data;
-  const totalSup = sup.reduce((a,b)=>a+b,0);
-  let printHTML = `
-    <div style="text-align:center;margin-bottom:14px">
-      <h1 style="margin:0;color:#1e3a5f;font-size:20px">Questions on Transportation Models</h1>
-      <h2 style="margin:6px 0;color:#444;font-size:16px">حل مشكلة النقل (Transportation Problem)</h2>
-    </div>
-    <h3>أولاً: نص السؤال والمعطيات</h3>
-    <p>استخدم طرق النقل لإيجاد الحل الأساسي الممكن الأولي وإجمالي تكلفة النقل الدنيا:</p>
-    <table class="t-table"><thead><tr><th>From / To</th>${Array.from({length:C},(_,j)=>`<th>M${j+1}</th>`).join('')}<th>Supply</th></tr></thead>
-    <tbody>${Array.from({length:R},(_,i)=>`<tr><th>S${i+1}</th>${Array.from({length:C},(_,j)=>`<td>${costs[i][j]}</td>`).join('')}<td>${sup[i]}</td></tr>`).join('')}<tr><th>Demand</th>${dem.map(d=>`<td>${d}</td>`).join('')}<td><b>${totalSup}</b></td></tr></tbody></table>
-    <div class="page-break"></div>
-  `;
-  printHTML += `<h2 style="color:#1e3a5f;border-bottom:2px solid #1e3a5f">ثانياً: الحل التفصيلي خطوة بخطوة</h2>`;
-  keys.forEach(k=>{
-    const res=results[k];
-    printHTML += `<div class="method-box"><div class="method-title"><span>${T_METHODS[k]}</span></div>${tRenderTable(costs,sup,dem,res.alloc,res.supHist,res.demHist,{})}<div class="summary"><b>إجمالي التكلفة: ${res.total.toFixed(0)}$</b></div><h3>الخطوات:</h3>${res.steps.map(st=>`<div class="step-card"><div class="step-head">${st.title}</div><div class="step-desc">${st.desc}</div>${tRenderTable(costs,sup,dem,st.snap,st.supHist,st.demHist,{hl:st.hl})}</div>`).join('')}</div>`;
-  });
-  document.getElementById('printArea').innerHTML = printHTML;
-  window.print();
+  if(!tLast)return;const{data,results,keys}=tLast,{costs,sup,dem,R,C}=data;
+  let h=`<div style="text-align:center"><h1>Questions on Transportation Models</h1></div><h3>السؤال:</h3><table class="t-table"><thead><tr><th></th>${Array.from({length:C},(_,j)=>`<th>M${j+1}</th>`).join('')}<th>Supply</th></tr></thead><tbody>${Array.from({length:R},(_,i)=>`<tr><th>S${i+1}</th>${Array.from({length:C},(_,j)=>`<td>${costs[i][j]}</td>`).join('')}<td>${sup[i]}</td></tr>`).join('')}<tr><th>Demand</th>${dem.map(d=>`<td>${d}</td>`).join('')}<td></td></tr></tbody></table><div class="page-break"></div><h2>الحل:</h2>`;
+  keys.forEach(k=>{const r=results[k];h+=`<div class="method-box"><div class="method-title">${T_METHODS[k]}</div>${tTable(costs,sup,dem,r.alloc,r.sh,r.dh)}<div class="summary"><b>Min Z=${r.total.toFixed(0)}$</b></div>${r.steps.map(st=>`<div class="step-card"><div class="step-head">${st.title}</div><div class="step-desc">${st.desc}</div>${tTable(costs,sup,dem,st.snap,st.sh,st.dh,st.hl)}</div>`).join('')}</div>`;});
+  document.getElementById('printArea').innerHTML=h;window.print();
 }
 
-/* ================= 2) ASSIGNMENT MODULE ================= */
-const A_STORAGE_KEY = 'qsb_assignment_examples_v1';
-let aLastSolvedData = null;
-
-function aGetType(){ return document.getElementById('aType').value || 'min'; }
-function aIsMax(){ return aGetType() === 'max'; }
-function aOnTypeChange(){ aClearResult(); aUpdateTitle(); }
-function aUpdateTitle(){
-  document.getElementById('aDataTitle').textContent = aIsMax()
-    ? 'إدخال البيانات (مصفوفة الأرباح — تعظيم)'
-    : 'إدخال البيانات (مصفوفة التكاليف — تقليل)';
+/* ================= 2) ASSIGNMENT ================= */
+const A_KEY='qsb_assign_v1';let aLast=null;
+function aGetType(){return document.getElementById('aType').value||'min';}
+function aOnTypeChange(){aClear();}
+function aReadGrid(){
+  const R=parseInt(document.getElementById('aR').value,10)||0,C=parseInt(document.getElementById('aC').value,10)||0;if(!R||!C)return null;
+  const costs=[];for(let i=0;i<R;i++){costs.push([]);for(let j=0;j<C;j++){const el=document.querySelector(`#aGrid .a-cell[data-i="${i}"][data-j="${j}"]`);costs[i].push(el?+el.value||0:0);}}
+  return{R,C,costs,type:aGetType()};
 }
-function aReadGridData(){
-  const R = parseInt(document.getElementById('aR').value, 10) || 0;
-  const C = parseInt(document.getElementById('aC').value, 10) || 0;
-  if(!R || !C) return null;
-  const costs = [];
-  for(let i=0;i<R;i++){
-    costs.push([]);
-    for(let j=0;j<C;j++){
-      const el = document.querySelector(`#aGrid .a-cell[data-i="${i}"][data-j="${j}"]`);
-      costs[i].push(el ? (+el.value || 0) : 0);
-    }
-  }
-  return { R, C, costs, type: aGetType() };
-}
-function aBuildGrid(R, C, prev){
-  const g = document.getElementById('aGrid');
-  let html = `<div style="display:grid;grid-template-columns:54px repeat(${C}, 66px);gap:5px;align-items:center">`;
-  html += `<div class="lbl"></div>`;
-  for(let j=0;j<C;j++) html += `<div class="lbl">M${j+1}</div>`;
-  for(let i=0;i<R;i++){
-    html += `<div class="lbl">${rowLabel(i)}</div>`;
-    for(let j=0;j<C;j++){
-      let val = (prev && prev.costs && prev.costs[i] && prev.costs[i][j] !== undefined) ? prev.costs[i][j] : '';
-      if(val === 0 && !(prev && prev.costs)) val = '';
-      html += `<input type="number" class="a-cell" data-i="${i}" data-j="${j}" value="${val}" placeholder="0" oninput="aClearResult()">`;
-    }
-  }
-  html += `</div>`;
-  g.innerHTML = html;
-  aUpdateTitle();
+function aBuildGrid(R,C,prev){
+  const g=document.getElementById('aGrid');let h=`<div style="display:grid;grid-template-columns:54px repeat(${C},66px);gap:5px;align-items:center"><div class="lbl"></div>`;
+  for(let j=0;j<C;j++)h+=`<div class="lbl">M${j+1}</div>`;
+  for(let i=0;i<R;i++){h+=`<div class="lbl">${rowLabel(i)}</div>`;for(let j=0;j<C;j++){let v=(prev&&prev.costs&&prev.costs[i]&&prev.costs[i][j]!==undefined)?prev.costs[i][j]:'';h+=`<input type="number" class="a-cell" data-i="${i}" data-j="${j}" value="${v}" placeholder="0" oninput="aClear()">`;}}
+  g.innerHTML=h+'</div>';
 }
 function aOnDimChange(){
-  aClearResult();
-  const Rraw = document.getElementById('aR').value.trim();
-  const Craw = document.getElementById('aC').value.trim();
-  const R = parseInt(Rraw, 10), C = parseInt(Craw, 10);
-  if(!Rraw || !Craw || isNaN(R) || isNaN(C) || R < 2 || R > 10 || C < 2 || C > 10){
-    document.getElementById('aDataArea').style.display = 'none';
-    document.getElementById('aGrid').innerHTML = '';
-    return;
-  }
-  const prev = aReadGridData();
-  aBuildGrid(R, C, prev);
-  document.getElementById('aDataArea').style.display = 'block';
+  aClear();const Rraw=document.getElementById('aR').value.trim(),Craw=document.getElementById('aC').value.trim();
+  const R=parseInt(Rraw,10),C=parseInt(Craw,10);
+  if(!Rraw||!Craw||isNaN(R)||isNaN(C)||R<2||R>10||C<2||C>10){document.getElementById('aDataArea').style.display='none';document.getElementById('aGrid').innerHTML='';return;}
+  aBuildGrid(R,C,aReadGrid());document.getElementById('aDataArea').style.display='block';
 }
-function aClearResult(){
-  document.getElementById('aResult').innerHTML = '';
-  document.getElementById('aPdfRow').style.display = 'none';
-  aLastSolvedData = null;
-}
-function aLoadSaved(){ try{ return JSON.parse(localStorage.getItem(A_STORAGE_KEY)||'[]'); }catch(e){ return []; } }
-function aStoreSaved(a){ try{ localStorage.setItem(A_STORAGE_KEY, JSON.stringify(a)); }catch(e){} }
-function aUpdateSavedCount(){ document.getElementById('aSavedCount').textContent = aLoadSaved().length; }
+function aClear(){document.getElementById('aResult').innerHTML='';document.getElementById('aPdfRow').style.display='none';aLast=null;}
+function aLoad(){try{return JSON.parse(localStorage.getItem(A_KEY)||'[]');}catch(e){return[];}}
+function aStore(a){try{localStorage.setItem(A_KEY,JSON.stringify(a));}catch(e){}}
+function aCount(){document.getElementById('aSavedCount').textContent=aLoad().length;}
 function aSaveExample(){
-  const d = aReadGridData();
-  if(!d){ alert('أدخل الصفوف والأعمدة أولاً.'); return; }
-  let name = document.getElementById('aExName').value.trim() || ('مثال تخصيص ' + new Date().toLocaleString('ar-IQ'));
-  const list = aLoadSaved();
-  list.unshift({ id:'a_'+Date.now()+'_'+Math.floor(Math.random()*9999), name, R:d.R, C:d.C, type:d.type, costs:d.costs, savedAt:Date.now() });
-  if(list.length > 60) list.length = 60;
-  aStoreSaved(list); aUpdateSavedCount();
-  alert('✅ تم حفظ المثال: ' + name);
-  if(document.getElementById('aSavedList').style.display !== 'none') aRenderSaved();
+  const d=aReadGrid();if(!d){alert('أدخل البيانات');return;}
+  const name=document.getElementById('aExName').value.trim()||('مثال تخصيص '+new Date().toLocaleString('ar-IQ'));
+  const list=aLoad();list.unshift({id:'a_'+Date.now()+'_'+Math.floor(Math.random()*9999),name,R:d.R,C:d.C,type:d.type,costs:d.costs,savedAt:Date.now()});
+  if(list.length>60)list.length=60;aStore(list);aCount();alert('✅ تم حفظ: '+name);
+  if(document.getElementById('aSavedList').style.display!=='none')aRenderSaved();
 }
-function aToggleSaved(){
-  const el = document.getElementById('aSavedList');
-  if(el.style.display === 'none' || !el.style.display){ el.style.display='grid'; aRenderSaved(); }
-  else el.style.display='none';
-}
+function aToggleSaved(){const el=document.getElementById('aSavedList');if(el.style.display==='none'||!el.style.display){el.style.display='grid';aRenderSaved();}else el.style.display='none';}
 function aRenderSaved(){
-  const el = document.getElementById('aSavedList'), list = aLoadSaved();
-  if(!list.length){ el.innerHTML = '<div style="color:#666;font-size:13px;padding:6px">لا توجد أمثلة محفوظة.</div>'; return; }
-  el.innerHTML = list.map(it => `<div class="saved-item"><div style="min-width:0"><b>${escapeHtml(it.name)}</b><br><small>${it.R}×${it.C} • ${it.type==='max'?'تعظيم':'تقليل'} — ${new Date(it.savedAt).toLocaleString('ar-IQ')}</small></div><div class="actions"><button class="o" onclick="aLoadSavedExample('${it.id}')">تحميل</button><button class="o danger" onclick="aDeleteSavedExample('${it.id}')">حذف</button></div></div>`).join('');
+  const el=document.getElementById('aSavedList'),list=aLoad();
+  if(!list.length){el.innerHTML='<div style="color:#666;font-size:13px;padding:6px">لا توجد أمثلة.</div>';return;}
+  el.innerHTML=list.map(it=>`<div class="saved-item"><div><b>${esc(it.name)}</b><br><small>${it.R}×${it.C} • ${it.type==='max'?'تعظيم':'تقليل'}</small></div><div class="actions"><button class="o" onclick="aLoadEx('${it.id}')">تحميل</button><button class="o danger" onclick="aDelEx('${it.id}')">حذف</button></div></div>`).join('');
 }
-function aLoadSavedExample(id){
-  const it = aLoadSaved().find(x=>x.id===id); if(!it) return;
-  document.getElementById('aR').value = it.R;
-  document.getElementById('aC').value = it.C;
-  document.getElementById('aType').value = it.type || 'min';
-  document.getElementById('aExName').value = it.name;
-  aBuildGrid(it.R, it.C, it);
-  document.getElementById('aDataArea').style.display = 'block';
-  document.getElementById('aSavedList').style.display = 'none';
-  aClearResult(); aSolve();
+function aLoadEx(id){const it=aLoad().find(x=>x.id===id);if(!it)return;document.getElementById('aR').value=it.R;document.getElementById('aC').value=it.C;document.getElementById('aType').value=it.type||'min';document.getElementById('aExName').value=it.name;aBuildGrid(it.R,it.C,it);document.getElementById('aDataArea').style.display='block';document.getElementById('aSavedList').style.display='none';aClear();aSolve();}
+function aDelEx(id){if(!confirm('حذف؟'))return;aStore(aLoad().filter(x=>x.id!==id));aCount();aRenderSaved();}
+function aCover(mat,n){
+  const mc=Array(n).fill(-1),mr=Array(n).fill(-1);
+  function dfs(u,vis){for(let v=0;v<n;v++)if(mat[u][v]===0&&!vis[v]){vis[v]=true;if(mc[v]===-1||dfs(mc[v],vis)){mc[v]=u;mr[u]=v;return true;}}return false;}
+  for(let u=0;u<n;u++)dfs(u,Array(n).fill(false));
+  const markedR=Array(n).fill(false),markedC=Array(n).fill(false);
+  for(let i=0;i<n;i++)if(mr[i]===-1)markedR[i]=true;
+  let ch=true;while(ch){ch=false;
+    for(let i=0;i<n;i++)if(markedR[i])for(let j=0;j<n;j++)if(mat[i][j]===0&&mr[i]!==j&&!markedC[j]){markedC[j]=true;ch=true;}
+    for(let j=0;j<n;j++)if(markedC[j]&&mc[j]!==-1&&!markedR[mc[j]]){markedR[mc[j]]=true;ch=true;}
+  }
+  const hL=[],vL=[];for(let i=0;i<n;i++)if(!markedR[i])hL.push(i);for(let j=0;j<n;j++)if(markedC[j])vL.push(j);
+  return{hLines:hL,vLines:vL,count:hL.length+vL.length};
 }
-function aDeleteSavedExample(id){
-  if(!confirm('حذف هذا المثال؟')) return;
-  aStoreSaved(aLoadSaved().filter(x=>x.id!==id));
-  aUpdateSavedCount(); aRenderSaved();
-}
-function aCoverZeros(matrix, n){
-  const matchCol = Array(n).fill(-1);
-  const matchRow = Array(n).fill(-1);
-  function dfs(u, vis){
-    for(let v=0;v<n;v++){
-      if(matrix[u][v] === 0 && !vis[v]){
-        vis[v] = true;
-        if(matchCol[v] === -1 || dfs(matchCol[v], vis)){
-          matchCol[v] = u; matchRow[u] = v; return true;
-        }
-      }
-    }
+function aAssign(mat,n){
+  const asg=Array(n).fill(-1),used=Array(n).fill(false);
+  function bt(d){
+    if(d===n)return true;let br=-1,bc=Infinity;
+    for(let i=0;i<n;i++){if(asg[i]!==-1)continue;let c=0;for(let j=0;j<n;j++)if(!used[j]&&mat[i][j]===0)c++;if(c<bc){bc=c;br=i;}}
+    if(br===-1||bc===0)return false;
+    for(let j=0;j<n;j++)if(!used[j]&&mat[br][j]===0){used[j]=true;asg[br]=j;if(bt(d+1))return true;asg[br]=-1;used[j]=false;}
     return false;
   }
-  for(let u=0;u<n;u++) dfs(u, Array(n).fill(false));
-  const markedRow = Array(n).fill(false);
-  const markedCol = Array(n).fill(false);
-  for(let i=0;i<n;i++) if(matchRow[i] === -1) markedRow[i] = true;
-  let changed = true;
-  while(changed){
-    changed = false;
-    for(let i=0;i<n;i++) if(markedRow[i]){
-      for(let j=0;j<n;j++) if(matrix[i][j] === 0 && matchRow[i] !== j && !markedCol[j]){ markedCol[j] = true; changed = true; }
-    }
-    for(let j=0;j<n;j++) if(markedCol[j] && matchCol[j] !== -1 && !markedRow[matchCol[j]]){ markedRow[matchCol[j]] = true; changed = true; }
-  }
-  const hLines = [], vLines = [];
-  for(let i=0;i<n;i++) if(!markedRow[i]) hLines.push(i);
-  for(let j=0;j<n;j++) if(markedCol[j]) vLines.push(j);
-  return { hLines, vLines, count: hLines.length + vLines.length };
+  return bt(0)?asg:null;
 }
-function aFindOptimalAssignment(matrix, n){
-  const assign = Array(n).fill(-1);
-  const usedCol = Array(n).fill(false);
-  function bt(depth){
-    if(depth === n) return true;
-    let bestRow = -1, bestCnt = Infinity;
-    for(let i=0;i<n;i++){
-      if(assign[i] !== -1) continue;
-      let cnt = 0;
-      for(let j=0;j<n;j++) if(!usedCol[j] && matrix[i][j] === 0) cnt++;
-      if(cnt < bestCnt){ bestCnt = cnt; bestRow = i; }
-    }
-    if(bestRow === -1 || bestCnt === 0) return false;
-    for(let j=0;j<n;j++){
-      if(!usedCol[j] && matrix[bestRow][j] === 0){
-        usedCol[j] = true; assign[bestRow] = j;
-        if(bt(depth+1)) return true;
-        assign[bestRow] = -1; usedCol[j] = false;
-      }
-    }
-    return false;
-  }
-  return bt(0) ? assign : null;
-}
-function aRenderMatrixTable(matrix, origN, Rorig, Corig, opts={}){
-  const N = matrix.length;
-  const hSet = new Set(opts.hLines || []);
-  const vSet = new Set(opts.vLines || []);
-  const theta = opts.theta, assign = opts.assign;
-  let h = '<div class="table-wrap"><table class="a-table"><thead><tr><th></th>';
-  for(let j=0;j<N;j++){
-    const cls = vSet.has(j) ? 'has-v-line' : '';
-    h += `<th class="${cls}">M${j+1}${j>=Corig?' (وهمي)':''}</th>`;
-  }
-  h += '</tr></thead><tbody>';
+function aRenderMat(mat,N,Ro,Co,opts={}){
+  const hSet=new Set(opts.hLines||[]),vSet=new Set(opts.vLines||[]);
+  let h='<div class="table-wrap"><table class="a-table"><thead><tr><th></th>';
+  for(let j=0;j<N;j++)h+=`<th class="${vSet.has(j)?'has-v-line':''}">M${j+1}${j>=Co?'*':''}</th>`;
+  h+='</tr></thead><tbody>';
   for(let i=0;i<N;i++){
-    const rowCls = hSet.has(i) ? 'has-h-line' : '';
-    h += `<tr><th class="${rowCls}">${rowLabel(i)}${i>=Rorig?' (وهمي)':''}</th>`;
+    h+=`<tr><th class="${hSet.has(i)?'has-h-line':''}">${rowLabel(i)}${i>=Ro?'*':''}</th>`;
     for(let j=0;j<N;j++){
-      const v = matrix[i][j];
-      let cls = [];
-      if(v === 0) cls.push('zero-cell');
-      if(hSet.has(i)) cls.push('has-h-line');
-      if(vSet.has(j)) cls.push('has-v-line');
-      if(theta && theta.i === i && theta.j === j) cls.push('theta-cell');
-      let content = v;
-      if(assign && assign[i] === j){ cls.push('assigned'); content = `<span class="circle-zero">${v}</span>`; }
-      h += `<td class="${cls.join(' ')}">${content}</td>`;
+      const v=mat[i][j];let cls=[];
+      if(v===0)cls.push('zero-cell');if(hSet.has(i))cls.push('has-h-line');if(vSet.has(j))cls.push('has-v-line');
+      if(opts.theta&&opts.theta.i===i&&opts.theta.j===j)cls.push('theta-cell');
+      let c=v;if(opts.assign&&opts.assign[i]===j){cls.push('assigned');c=`<span class="circle-zero">${v}</span>`;}
+      h+=`<td class="${cls.join(' ')}">${c}</td>`;
     }
-    h += '</tr>';
+    h+='</tr>';
   }
-  h += '</tbody></table></div>';
-  if(opts.hLines || opts.vLines){
-    const lh = (opts.hLines||[]).map(i=>rowLabel(i)).join(' , ');
-    const lv = (opts.vLines||[]).map(j=>'M'+(j+1)).join(' , ');
-    h += `<div class="line-legend">
-      ${opts.hLines && opts.hLines.length ? `<span class="line-tag-h"><span class="dash-sample-h"></span> خط أفقي: ${lh}</span>`:''}
-      ${opts.vLines && opts.vLines.length ? `<span class="line-tag-v"><span class="dash-sample-v"></span> خط عمودي: ${lv}</span>`:''}
-      <span>عدد الخطوط = <b>${(opts.hLines?opts.hLines.length:0)+(opts.vLines?opts.vLines.length:0)}</b></span>
-    </div>`;
+  h+='</tbody></table></div>';
+  if(opts.hLines||opts.vLines){
+    const lh=(opts.hLines||[]).map(i=>rowLabel(i)).join(','),lv=(opts.vLines||[]).map(j=>'M'+(j+1)).join(',');
+    h+=`<div class="line-legend">${opts.hLines?.length?`<span class="line-tag-h"><span class="dash-sample-h"></span>أفقي: ${lh}</span>`:''}${opts.vLines?.length?`<span class="line-tag-v"><span class="dash-sample-v"></span>عمودي: ${lv}</span>`:''}<span>العدد=${(opts.hLines?.length||0)+(opts.vLines?.length||0)}</span></div>`;
   }
   return h;
 }
 function aSolve(){
-  const data = aReadGridData();
-  if(!data){ alert('أدخل البيانات أولاً'); return; }
-  const Rorig = data.R, Corig = data.C, N = Math.max(Rorig, Corig), maxMode = aIsMax();
-  const steps = [];
-  const origMat = Array.from({length:N}, (_,i)=> Array.from({length:N}, (_,j)=> (i<Rorig && j<Corig) ? data.costs[i][j] : 0));
-
-  steps.push({
-    title: 'Step 1: التحقق من التوازن (Balance Check)',
-    desc: `عدد الصفوف (n = ${Rorig}) ${Rorig===Corig?'يساوي':'لا يساوي'} عدد الأعمدة (m = ${Corig}). ` + (Rorig===Corig?'المشكلة متوازنة.':`نضيف ${Rorig<Corig?'صفوف':'أعمدة'} وهمية بصفر حتى الحجم ${N}×${N}.`),
-    tableHtml: aRenderMatrixTable(origMat, N, Rorig, Corig, {})
-  });
-
-  let workMat, maxElem = 0;
-  if(maxMode){
-    for(let i=0;i<N;i++) for(let j=0;j<N;j++) if(origMat[i][j] > maxElem) maxElem = origMat[i][j];
-    workMat = origMat.map(row => row.map(v => maxElem - v));
-    steps.push({ title:'تحويل التعظيم إلى تقليل (Max → Min)', desc:`نطرح كل قيمة من أكبر قيمة (${maxElem}) لتصبح مصفوفة تكاليف فرصة بديلة.`, tableHtml: aRenderMatrixTable(workMat, N, Rorig, Corig, {}) });
-  } else workMat = origMat.map(r=>[...r]);
-
-  const rowReduced = workMat.map(row => { const m = Math.min(...row); return row.map(v => v - m); });
-  steps.push({ title:'Step 2 (i): تخفيض تكاليف الصفوف', desc:'نطرح أقل قيمة في كل صف من عناصره.', tableHtml: aRenderMatrixTable(rowReduced, N, Rorig, Corig, {}) });
-
-  const colReduced = Array.from({length:N}, ()=>Array(N).fill(0));
-  for(let j=0;j<N;j++){
-    let m = Infinity; for(let i=0;i<N;i++) if(rowReduced[i][j]<m) m = rowReduced[i][j];
-    for(let i=0;i<N;i++) colReduced[i][j] = rowReduced[i][j] - m;
+  const data=aReadGrid();if(!data){alert('أدخل البيانات');return;}
+  const Ro=data.R,Co=data.C,N=Math.max(Ro,Co),maxM=aGetType()==='max',steps=[];
+  const orig=Array.from({length:N},(_,i)=>Array.from({length:N},(_,j)=>(i<Ro&&j<Co)?data.costs[i][j]:0));
+  steps.push({title:'Step 1: التحقق من التوازن',desc:`n=${Ro}, m=${Co} — ${Ro===Co?'متوازنة':'نضيف وهمي حتى '+N+'×'+N}`,th:aRenderMat(orig,N,Ro,Co)});
+  let work,maxE=0;
+  if(maxM){for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(orig[i][j]>maxE)maxE=orig[i][j];work=orig.map(r=>r.map(v=>maxE-v));steps.push({title:'تحويل Max → Min',desc:`أكبر قيمة=${maxE}`,th:aRenderMat(work,N,Ro,Co)});}
+  else work=orig.map(r=>[...r]);
+  const rowR=work.map(r=>{const m=Math.min(...r);return r.map(v=>v-m);});
+  steps.push({title:'Step 2 (i): طرح أقل قيمة بالصفوف',desc:'تخفيض الصفوف',th:aRenderMat(rowR,N,Ro,Co)});
+  const colR=Array.from({length:N},()=>Array(N).fill(0));
+  for(let j=0;j<N;j++){let m=Infinity;for(let i=0;i<N;i++)if(rowR[i][j]<m)m=rowR[i][j];for(let i=0;i<N;i++)colR[i][j]=rowR[i][j]-m;}
+  steps.push({title:'Step 2 (ii): طرح أقل قيمة بالأعمدة',desc:'تخفيض الأعمدة',th:aRenderMat(colR,N,Ro,Co)});
+  let cur=colR.map(r=>[...r]),cov=aCover(cur,N),it=1;
+  steps.push({title:`Step 3: التغطية (${it})`,desc:`الخطوط=${cov.count} / المطلوب=${N}`,th:aRenderMat(cur,N,Ro,Co,{hLines:cov.hLines,vLines:cov.vLines})});
+  while(cov.count<N){
+    let th=Infinity,ti=-1,tj=-1;
+    for(let i=0;i<N;i++){if(cov.hLines.includes(i))continue;for(let j=0;j<N;j++){if(cov.vLines.includes(j))continue;if(cur[i][j]<th){th=cur[i][j];ti=i;tj=j;}}}
+    if(th===Infinity)break;
+    const nxt=Array.from({length:N},()=>Array(N).fill(0));
+    for(let i=0;i<N;i++){const inH=cov.hLines.includes(i);for(let j=0;j<N;j++){const inV=cov.vLines.includes(j);if(!inH&&!inV)nxt[i][j]=cur[i][j]-th;else if(inH&&inV)nxt[i][j]=cur[i][j]+th;else nxt[i][j]=cur[i][j];}}
+    steps.push({title:`Step 4: تعديل (θ=${th})`,desc:`الخلية (${rowLabel(ti)}, M${tj+1})`,th:aRenderMat(cur,N,Ro,Co,{hLines:cov.hLines,vLines:cov.vLines,theta:{i:ti,j:tj}})+'<div style="text-align:center;font-weight:bold">⬇</div>'+aRenderMat(nxt,N,Ro,Co)});
+    cur=nxt;it++;cov=aCover(cur,N);
+    steps.push({title:`Step 3: إعادة التغطية (${it})`,desc:`الخطوط=${cov.count}`,th:aRenderMat(cur,N,Ro,Co,{hLines:cov.hLines,vLines:cov.vLines})});
   }
-  steps.push({ title:'Step 2 (ii): تخفيض تكاليف الأعمدة', desc:'نطرح أقل قيمة في كل عمود من عناصره.', tableHtml: aRenderMatrixTable(colReduced, N, Rorig, Corig, {}) });
-
-  let current = colReduced.map(r=>[...r]);
-  let cover = aCoverZeros(current, N), iter = 1;
-
-  steps.push({ title:`Step 3: تغطية الأصفار بأقل عدد من الخطوط (التكرار ${iter})`, desc:`عدد الخطوط = ${cover.count} والمطلوب = ${N}.`, tableHtml: aRenderMatrixTable(current, N, Rorig, Corig, {hLines:cover.hLines, vLines:cover.vLines}) });
-
-  while(cover.count < N){
-    let theta = Infinity, ti = -1, tj = -1;
-    for(let i=0;i<N;i++){
-      if(cover.hLines.includes(i)) continue;
-      for(let j=0;j<N;j++){
-        if(cover.vLines.includes(j)) continue;
-        if(current[i][j] < theta){ theta = current[i][j]; ti = i; tj = j; }
-      }
-    }
-    if(theta === Infinity) break;
-    const nextMat = Array.from({length:N}, ()=>Array(N).fill(0));
-    for(let i=0;i<N;i++){
-      const inH = cover.hLines.includes(i);
-      for(let j=0;j<N;j++){
-        const inV = cover.vLines.includes(j);
-        if(!inH && !inV) nextMat[i][j] = current[i][j] - theta;
-        else if(inH && inV) nextMat[i][j] = current[i][j] + theta;
-        else nextMat[i][j] = current[i][j];
-      }
-    }
-    steps.push({
-      title:`Step 4: تعديل المصفوفة — أصغر قيمة غير مغطاة (θ = ${theta})`,
-      desc:`الخلية (${rowLabel(ti)}, M${tj+1}). نطرح θ من غير المغطى ونضيفها للتقاطعات.`,
-      tableHtml: aRenderMatrixTable(current, N, Rorig, Corig, {hLines:cover.hLines, vLines:cover.vLines, theta:{i:ti,j:tj}}) + '<div style="text-align:center;font-weight:bold;margin:4px">⬇ بعد التعديل ⬇</div>' + aRenderMatrixTable(nextMat, N, Rorig, Corig, {})
-    });
-    current = nextMat; iter++; cover = aCoverZeros(current, N);
-    steps.push({ title:`Step 3 (إعادة التغطية): التكرار ${iter}`, desc:`عدد الخطوط = ${cover.count} (المطلوب ${N}).`, tableHtml: aRenderMatrixTable(current, N, Rorig, Corig, {hLines:cover.hLines, vLines:cover.vLines}) });
-  }
-
-  const assign = aFindOptimalAssignment(current, N);
-  if(!assign){ document.getElementById('aResult').innerHTML = '<div class="summary deg">⚠️ تعذر التخصيص.</div>'; return; }
-  let totalVal = 0, pairs = [];
-  for(let i=0;i<N;i++){
-    const j = assign[i];
-    if(i<Rorig && j<Corig){ totalVal += maxMode ? origMat[i][j] : data.costs[i][j]; pairs.push(`${rowLabel(i)} → M${j+1}`); }
-    else pairs.push(`${rowLabel(i)}${i>=Rorig?'(وهمي)':''} → M${j+1}${j>=Corig?'(وهمي)':''}`);
-  }
-  const pairsStr = pairs.join(' ، ');
-  steps.push({ title:'Step 5: التخصيص الأمثل (One-to-One)', desc:`النتيجة: <b>${pairsStr}</b><br><b>${maxMode?'Max Z':'Min Z'} = ${totalVal}</b>`, tableHtml: aRenderMatrixTable(current, N, Rorig, Corig, {assign}) });
-
-  let h = `<div class="method-box"><div class="method-title"><span>الطريقة المجرية — ${maxMode?'تعظيم':'تقليل'}</span></div>
-    <div class="summary best"><strong>الحل الأمثل: ${pairsStr}</strong><br><strong>${maxMode?'إجمالي الربح الأقصى (Max Z)':'إجمالي التكلفة الدنيا (Min Z)'}: ${totalVal}$</strong></div><h3>خطوات الحل:</h3>`;
-  steps.forEach(st => { h += `<div class="step-card"><div class="step-head">${st.title}</div><div class="step-desc">${st.desc}</div>${st.tableHtml}</div>`; });
-  h += '</div>';
-
-  aLastSolvedData = { data, steps, pairsStr, totalVal, maxMode, origMat, N, Rorig, Corig };
-  document.getElementById('aResult').innerHTML = h;
-  document.getElementById('aPdfRow').style.display = 'block';
-  document.getElementById('aResult').scrollIntoView({behavior:'smooth', block:'start'});
+  const asg=aAssign(cur,N);if(!asg){document.getElementById('aResult').innerHTML='<div class="summary deg">⚠️ تعذر التخصيص</div>';return;}
+  let tot=0,pairs=[];
+  for(let i=0;i<N;i++){const j=asg[i];if(i<Ro&&j<Co){tot+=maxM?orig[i][j]:data.costs[i][j];pairs.push(`${rowLabel(i)}→M${j+1}`);}else pairs.push(`${rowLabel(i)}→M${j+1}(*)`);}
+  const pStr=pairs.join(' ، ');
+  steps.push({title:'Step 5: التخصيص الأمثل',desc:`<b>${pStr}</b><br><b>${maxM?'Max Z':'Min Z'}=${tot}</b>`,th:aRenderMat(cur,N,Ro,Co,{assign:asg})});
+  let h=`<div class="method-box"><div class="method-title"><span>الطريقة المجرية (${maxM?'Max':'Min'})</span></div><div class="summary best"><b>${pStr}</b><br><b>${maxM?'Max Z':'Min Z'}=${tot}$</b></div><h3>الخطوات:</h3>`;
+  steps.forEach(st=>h+=`<div class="step-card"><div class="step-head">${st.title}</div><div class="step-desc">${st.desc}</div>${st.th}</div>`);
+  aLast={data,steps,pStr,tot,maxM,Ro,Co};document.getElementById('aResult').innerHTML=h+'</div>';
+  document.getElementById('aPdfRow').style.display='block';document.getElementById('aResult').scrollIntoView({behavior:'smooth'});
 }
 function aExportPDF(){
-  if(!aLastSolvedData) return;
-  const { data, steps, pairsStr, totalVal, maxMode, Rorig, Corig } = aLastSolvedData;
-  const costs = data.costs;
-  let printHTML = `
-    <div style="text-align:center;margin-bottom:14px">
-      <h1 style="margin:0;color:#1e3a5f;font-size:20px">Questions on Assignment Models</h1>
-      <h2 style="margin:6px 0;color:#444;font-size:16px">${maxMode?'تعظيم الأرباح':'تقليل التكاليف'}</h2>
-    </div>
-    <h3>أولاً: السؤال والمعطيات</h3>
-    <div class="table-wrap"><table class="a-table"><thead><tr><th></th>${Array.from({length:Corig},(_,j)=>`<th>M${j+1}</th>`).join('')}</tr></thead>
-    <tbody>${Array.from({length:Rorig},(_,i)=>`<tr><th>${rowLabel(i)}</th>${Array.from({length:Corig},(_,j)=>`<td>${costs[i][j]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
-    <div class="page-break"></div>
-  `;
-  printHTML += `<h2 style="color:#1e3a5f;border-bottom:2px solid #1e3a5f">ثانياً: الحل</h2>
-    <div class="method-box"><div class="summary best"><strong>${pairsStr}</strong><br><strong>${maxMode?'Max Z':'Min Z'}: ${totalVal}$</strong></div>
-    ${steps.map(st=>`<div class="step-card"><div class="step-head">${st.title}</div><div class="step-desc">${st.desc}</div>${st.tableHtml}</div>`).join('')}</div>`;
-  document.getElementById('printArea').innerHTML = printHTML;
-  window.print();
+  if(!aLast)return;const{data,steps,pStr,tot,maxM,Ro,Co}=aLast;
+  let h=`<div style="text-align:center"><h1>Questions on Assignment Models</h1></div><h3>السؤال:</h3><div class="table-wrap"><table class="a-table"><thead><tr><th></th>${Array.from({length:Co},(_,j)=>`<th>M${j+1}</th>`).join('')}</tr></thead><tbody>${Array.from({length:Ro},(_,i)=>`<tr><th>${rowLabel(i)}</th>${Array.from({length:Co},(_,j)=>`<td>${data.costs[i][j]}</td>`).join('')}</tr>`).join('')}</tbody></table></div><div class="page-break"></div><h2>الحل:</h2><div class="method-box"><div class="summary best"><b>${pStr}</b><br><b>${maxM?'Max Z':'Min Z'}=${tot}$</b></div>${steps.map(st=>`<div class="step-card"><div class="step-head">${st.title}</div><div class="step-desc">${st.desc}</div>${st.th}</div>`).join('')}</div>`;
+  document.getElementById('printArea').innerHTML=h;window.print();
 }
 
-/* ================= 3) NETWORK MODULE (CPM & PERT) - AOA ================= */
-const N_STORAGE_KEY = 'qsb_network_examples_v2';
-let nLastSolvedData = null;
-
-function nGetMethod(){ return document.getElementById('nMethod').value || 'cpm'; }
+/* ================= 3) NETWORK (CPM & PERT) ================= */
+const N_KEY='qsb_network_v2';let nLast=null;
+function nGetMethod(){return document.getElementById('nMethod').value||'cpm';}
 function nOnMethodChange(){
-  const isPert = nGetMethod() === 'pert';
-  document.getElementById('nTargetWrap').style.display = isPert ? 'block' : 'none';
+  const isPert=nGetMethod()==='pert';
+  document.getElementById('nTargetWrap').style.display=isPert?'block':'none';
   nRenderHead();
-  document.querySelectorAll('#nActivities .act-row').forEach(row => {
-    const durInp = row.querySelector('.n-dur');
-    row.querySelectorAll('.pert-inp').forEach(el => el.style.display = isPert ? 'block' : 'none');
-    if(durInp) durInp.style.display = isPert ? 'none' : 'block';
+  document.querySelectorAll('#nActivities .act-row').forEach(row=>{
+    row.querySelector('.n-dur').style.display=isPert?'none':'block';
+    row.querySelectorAll('.pert-inp').forEach(el=>el.style.display=isPert?'block':'none');
   });
-  nClearResult();
+  nClear();
 }
 function nRenderHead(){
-  const isPert = nGetMethod() === 'pert';
-  document.getElementById('nHead').innerHTML = isPert
-    ? `<div>النشاط (1-2 أو A)</div><div>الاعتماديات (اختياري)</div><div>To</div><div>Tm</div><div>Tp</div><div></div><div></div>`
-    : `<div>النشاط (1-2 أو A)</div><div>الاعتماديات (اختياري)</div><div>المدة</div><div></div><div></div><div></div><div></div>`;
+  const p=nGetMethod()==='pert';
+  document.getElementById('nHead').innerHTML=p
+    ?`<div>النشاط</div><div>Predecessors</div><div>To</div><div>Tm</div><div>Tp</div><div></div><div></div>`
+    :`<div>النشاط</div><div>Predecessors</div><div>المدة</div><div></div><div></div><div></div><div></div>`;
 }
-function nAddActivity(name='', preds='', dur='', to='', tm='', tp=''){
-  const isPert = nGetMethod() === 'pert';
-  const container = document.getElementById('nActivities');
-  const div = document.createElement('div');
-  div.className = 'act-row';
-  div.innerHTML = `
-    <input type="text" class="n-name" placeholder="1-2 أو A" value="${name}">
-    <input type="text" class="n-preds" placeholder="A,B (إذا حرف)" value="${preds}">
-    <input type="number" class="n-dur" placeholder="مدة" value="${dur}" style="display:${isPert?'none':'block'}">
-    <input type="number" class="n-to pert-inp" placeholder="To" value="${to}" style="display:${isPert?'block':'none'}">
-    <input type="number" class="n-tm pert-inp" placeholder="Tm" value="${tm}" style="display:${isPert?'block':'none'}">
-    <input type="number" class="n-tp pert-inp" placeholder="Tp" value="${tp}" style="display:${isPert?'block':'none'}">
-    <button type="button" class="del-btn" onclick="this.parentElement.remove(); nClearResult();">✕</button>
-  `;
-  container.appendChild(div);
+function nAddActivity(name='',preds='',dur='',to='',tm='',tp=''){
+  const p=nGetMethod()==='pert';
+  const div=document.createElement('div');div.className='act-row';
+  div.innerHTML=`<input type="text" class="n-name" placeholder="1-2 أو A" value="${name}"><input type="text" class="n-preds" placeholder="A,B" value="${preds}"><input type="number" class="n-dur" placeholder="مدة" value="${dur}" style="display:${p?'none':'block'}"><input type="number" class="n-to pert-inp" placeholder="To" value="${to}" style="display:${p?'block':'none'}"><input type="number" class="n-tm pert-inp" placeholder="Tm" value="${tm}" style="display:${p?'block':'none'}"><input type="number" class="n-tp pert-inp" placeholder="Tp" value="${tp}" style="display:${p?'block':'none'}"><button type="button" class="del-btn" onclick="this.parentElement.remove();nClear();">✕</button>`;
+  document.getElementById('nActivities').appendChild(div);
 }
-function nClearActivities(){
-  if(!confirm('مسح جميع الأنشطة؟')) return;
-  document.getElementById('nActivities').innerHTML = '';
-  nClearResult();
-}
-function nClearResult(){
-  document.getElementById('nResult').innerHTML = '';
-  document.getElementById('nPdfRow').style.display = 'none';
-  nLastSolvedData = null;
-}
-function nReadActivities(){
-  const rows = document.querySelectorAll('#nActivities .act-row');
-  const acts = [];
-  rows.forEach((row, idx) => {
-    const rawName = toEnDigits(row.querySelector('.n-name').value.trim());
-    if(!rawName) return;
-    const predsRaw = toEnDigits(row.querySelector('.n-preds').value.trim());
-    const preds = predsRaw ? predsRaw.split(',').map(s=>s.trim()).filter(Boolean) : [];
-    const durVal = parseFloat(toEnDigits(row.querySelector('.n-dur').value));
-    const toVal = parseFloat(toEnDigits(row.querySelector('.n-to').value));
-    const tmVal = parseFloat(toEnDigits(row.querySelector('.n-tm').value));
-    const tpVal = parseFloat(toEnDigits(row.querySelector('.n-tp').value));
-    acts.push({
-      name: rawName,
-      preds,
-      dur: isNaN(durVal) ? 0 : durVal,
-      to: isNaN(toVal) ? 0 : toVal,
-      tm: isNaN(tmVal) ? 0 : tmVal,
-      tp: isNaN(tpVal) ? 0 : tpVal
-    });
+function nClearActivities(){if(!confirm('مسح الكل؟'))return;document.getElementById('nActivities').innerHTML='';nClear();}
+function nClear(){document.getElementById('nResult').innerHTML='';document.getElementById('nPdfRow').style.display='none';nLast=null;}
+function nReadActs(){
+  const rows=document.querySelectorAll('#nActivities .act-row'),acts=[];
+  rows.forEach(row=>{
+    const name=toEn(row.querySelector('.n-name').value.trim());if(!name)return;
+    const prRaw=toEn(row.querySelector('.n-preds').value.trim());
+    const preds=prRaw?prRaw.split(',').map(s=>s.trim()).filter(Boolean):[];
+    const dur=parseFloat(toEn(row.querySelector('.n-dur').value))||0;
+    const to=parseFloat(toEn(row.querySelector('.n-to').value))||0;
+    const tm=parseFloat(toEn(row.querySelector('.n-tm').value))||0;
+    const tp=parseFloat(toEn(row.querySelector('.n-tp').value))||0;
+    acts.push({name,preds,dur,to,tm,tp});
   });
   return acts;
 }
-
-/* Build AOA Graph from Activities */
-function nBuildAOAGraph(acts){
-  const parsePair = (name) => {
-    const m = name.replace(/[_–—−]/g,'-').match(/^(\d+)\s*-\s*(\d+)$/);
-    if(!m) return null;
-    let a = parseInt(m[1],10), b = parseInt(m[2],10);
-    return { from: Math.min(a,b), to: Math.max(a,b) };
-  };
-
-  const allPairs = acts.length > 0 && acts.every(a => parsePair(a.name) !== null);
-
-  let edges = []; // {from, to, actName, dur, mu, varVal, isDummy}
-  let nodesSet = new Set();
-
-  // Duration/Mu calculation helper
-  const getDur = (a, isPert) => isPert ? (a.to + 4*a.tm + a.tp)/6 : a.dur;
-  const getVar = (a, isPert) => isPert ? Math.pow((a.tp - a.to)/6, 2) : 0;
-
+function nBuildGraph(acts,isPert){
+  const parsePair=s=>{const m=toEn(s).match(/^(\d+)-(\d+)$/);if(!m)return null;return{u:parseInt(m[1],10),v:parseInt(m[2],10)};};
+  const allPairs=acts.length>0&&acts.every(a=>parsePair(a.name));
+  const getD=a=>isPert?(a.to+4*a.tm+a.tp)/6:a.dur;
+  const getV=a=>isPert?Math.pow((a.tp-a.to)/6,2):0;
+  let edges=[],nodes=[];
   if(allPairs){
-    // Direct AOA mode
-    const isPert = nGetMethod() === 'pert';
-    acts.forEach(a => {
-      const p = parsePair(a.name);
-      const d = getDur(a, isPert);
-      const v = getVar(a, isPert);
-      edges.push({
-        from: p.from, to: p.to,
-        actName: a.name,
-        label: isPert ? a.name : (a.name.match(/\d/) ? `${p.from}-${p.to}` : a.name),
-        showLabel: isPert ? `${p.from}-${p.to} (${d.toFixed(1)})` : `${d}`,
-        dur: d, varVal: v, isDummy: (d === 0 && a.dur === 0),
-        rawAct: a
-      });
-      nodesSet.add(p.from); nodesSet.add(p.to);
+    const set=new Set();
+    acts.forEach(a=>{const p=parsePair(a.name);set.add(p.u);set.add(p.v);});
+    nodes=[...set].sort((a,b)=>a-b);
+    acts.forEach(a=>{const p=parsePair(a.name),d=getD(a);edges.push({u:p.u,v:p.v,name:a.name,d,varVal:getV(a),dummy:d===0,durRaw:a.dur});});
+  }else{
+    // AOA from letters + predecessors using completion nodes & merge nodes
+    const map={};acts.forEach(a=>map[a.name]=a);
+    let nextNode=1;
+    const endNode={};
+    const createdEdges=[];
+    const sorted=[...acts];
+    // Topological sort activities
+    const order=[],vis={};
+    function visit(n){
+      if(vis[n])return;vis[n]=true;
+      (map[n]?.preds||[]).forEach(p=>{if(map[p])visit(p);});
+      order.push(n);
+    }
+    acts.forEach(a=>visit(a.name));
+    // Start node 1
+    order.forEach((name,idx)=>{
+      const a=map[name];
+      const d=getD(a);
+      const preds=a.preds.filter(p=>map[p]);
+      let start;
+      if(preds.length===0){
+        start=1;
+      }else if(preds.length===1){
+        start=endNode[preds[0]];
+      }else{
+        // merge node
+        start=++nextNode;
+        preds.forEach(p=>{
+          if(endNode[p]!==start){
+            createdEdges.push({u:endNode[p],v:start,name:'',d:0,varVal:0,dummy:true,durRaw:0});
+          }
+        });
+      }
+      const end=++nextNode;
+      endNode[name]=end;
+      createdEdges.push({u:start,v:end,name:a.name,d,varVal:getV(a),dummy:false,durRaw:a.dur});
     });
-  } else {
-    // Letter mode with predecessors -> build AOA with dummies
-    const isPert = nGetMethod() === 'pert';
-    const map = {};
-    acts.forEach(a => map[a.name] = a);
+    // Merge all sink nodes to a final node if >1
+    const sinks=Object.values(endNode);
+    const usedAsSource=new Set(createdEdges.map(e=>e.u));
+    const terminal=[...new Set(sinks.filter(n=>!usedAsSource.has(n)))];
+    if(terminal.length>1){
+      const finalNode=++nextNode;
+      terminal.forEach(t=>createdEdges.push({u:t,v:finalNode,name:'',d:0,varVal:0,dummy:true,durRaw:0}));
+    }
+    nodes=Array.from({length:nextNode},(_,i)=>i+1);
+    edges=createdEdges;
+  }
+  return{nodes,edges};
+}
+function nSolveCore(acts,isPert){
+  const{nodes,edges}=nBuildGraph(acts,isPert);
+  const N=nodes.length;
+  const idx=n=>nodes.indexOf(n);
+  const E=Array(N).fill(0),L=Array(N).fill(Infinity);
+  // Topological order (nodes already sorted/created in order)
+  const inDeg=Array(N).fill(0),adj=Array.from({length:N},()=>[]);
+  edges.forEach(e=>{adj[idx(e.u)].push(e);inDeg[idx(e.v)]++;});
+  const q=[],orderNodes=[];
+  for(let i=0;i<N;i++)if(inDeg[i]===0)q.push(i);
+  while(q.length){const u=q.shift();orderNodes.push(u);adj[u].forEach(e=>{const v=idx(e.v);if(--inDeg[v]===0)q.push(v);});}
+  // Forward pass
+  orderNodes.forEach(u=>{adj[u].forEach(e=>{const v=idx(e.v);E[v]=Math.max(E[v],E[u]+e.d);});});
+  const T=Math.max(...E,0);
+  L.fill(T);L[0]=0;
+  // Backward pass
+  [...orderNodes].reverse().forEach(u=>{
+    if(adj[u].length===0){L[u]=T;return;}
+    let mn=Infinity;adj[u].forEach(e=>{const v=idx(e.v);mn=Math.min(mn,L[v]-e.d);});
+    L[u]=Math.min(L[u],mn);
+  });
+  // Edge metrics
+  edges.forEach(e=>{
+    const u=idx(e.u),v=idx(e.v);
+    e.ES=E[u];e.EF=E[u]+e.d;e.LF=L[v];e.LS=L[v]-e.d;e.slack=e.LS-e.ES;e.critical=Math.abs(e.slack)<1e-6;
+  });
+  // Critical paths (edge sequences)
+  const critEdges=edges.filter(e=>e.critical&&!e.dummy);
+  // Find paths from start to end using critical edges
+  const critPaths=[];
+  function dfsNode(u,path){
+    const outs=edges.filter(e=>idx(e.u)===u&&e.critical);
+    if(outs.length===0){if(path.length)critPaths.push([...path]);return;}
+    outs.forEach(e=>{path.push(e);dfsNode(idx(e.v),path);path.pop();});
+  }
+  dfsNode(0,[]);
+  // PERT var
+  let totalVar=0;
+  if(isPert&&critPaths.length){
+    // pick path with max var
+    let bestPath=critPaths[0],bestV=-1;
+    critPaths.forEach(p=>{let v=0;p.forEach(e=>v+=e.varVal||0);if(v>bestV){bestV=v;bestPath=p;}});
+    totalVar=bestV;
+  }
+  return{nodes,edges,E,L,T,critPaths,totalVar,stdDev:Math.sqrt(totalVar),orderNodes};
+}
+function nDrawSVG(res,isPert){
+  const{nodes,edges,E,L,critPaths}=res;
+  const N=nodes.length;
+  // Layer nodes by longest path level
+  const lvl={};nodes.forEach(n=>lvl[n]=0);
+  edges.forEach(e=>{if(lvl[e.v]<lvl[e.u]+1)lvl[e.v]=lvl[e.u]+1;});
+  const maxL=Math.max(0,...Object.values(lvl));
+  const cols=Array.from({length:maxL+1},()=>[]);
+  nodes.forEach(n=>cols[lvl[n]].push(n));
+  const r=22,boxW=30,boxH=24,triH=26,gapX=90,gapY=105,padX=45,padY=70;
+  // Column heights
+  const colH=cols.map(c=>Math.max(1,c.length)*(2*r+boxH+triH+gapY));
+  const H=Math.max(...colH)+padY*2+40;
+  const W=(maxL+1)*(boxW+gapX)+padX*2;
+  const pos={};
+  cols.forEach((c,ci)=>{
+    const total=c.length*(2*r+boxH+triH+gapY)-gapY;
+    const startY=(H-total)/2+boxH+triH;
+    c.forEach((n,ri)=>{
+      pos[n]={x:padX+ci*(boxW+gapX)+boxW/2, y:startY+ri*(2*r+boxH+triH+gapY)};
+    });
+  });
+  let svg=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="direction:ltr;display:block">
+  <defs>
+    <marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#334155"/></marker>
+    <marker id="arR" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#dc2626"/></marker>
+  </defs>`;
+  // Edges
+  edges.forEach(e=>{
+    const p1=pos[e.u],p2=pos[e.v];if(!p1||!p2)return;
+    const dx=p2.x-p1.x,dy=p2.y-p1.y,dist=Math.hypot(dx,dy)||1;
+    const ux=dx/dist,uy=dy/dist;
+    const x1=p1.x+ux*r,y1=p1.y+uy*r;
+    const x2=p2.x-ux*r,y2=p2.y-uy*r;
+    const crit=e.critical;
+    const col=crit?'#dc2626':'#334155';
+    const dash=e.dummy?'stroke-dasharray="6,4"':'';
+    svg+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${crit?2.4:1.6}" ${dash} marker-end="url(#${crit?'arR':'ar'})"/>`;
+    // Double bars on critical edges
+    if(crit){
+      const mx=(x1+x2)/2,my=(y1+y2)/2;
+      const px=-uy,py=ux;
+      for(const off of [-3.5,3.5]){
+        const cx=mx+ux*off,cy=my+uy*off;
+        svg+=`<line x1="${cx-px*8}" y1="${cy-py*8}" x2="${cx+px*8}" y2="${cy+py*8}" stroke="#dc2626" stroke-width="2.2"/>`;
+      }
+    }
+    // Label
+    const mx=(x1+x2)/2,my=(y1+y2)/2;
+    const lbl=e.dummy?'0':(isPert?`${e.name||''}(${e.d.toFixed(1)})`:`${e.name?e.name+'(':''}${e.durRaw!=null?e.durRaw:e.d}${e.name?')':''}`);
+    const labelText=(e.name&&e.name.includes('-'))?`${e.name} (${e.durRaw!=null?e.durRaw:e.d})`:`${e.name||''} (${e.durRaw!=null?e.durRaw:e.d})`;
+    svg+=`<text x="${mx+ux*14}" y="${my+uy*14-6}" font-size="11" font-weight="bold" fill="#1e3a5f" text-anchor="middle">${e.dummy?'0':labelText}</text>`;
+  });
+  // Nodes with Triangle (Late) + Square (Early) above circle
+  nodes.forEach(n=>{
+    const p=pos[n],e=E[nodes.indexOf(n)],l=L[nodes.indexOf(n)];
+    const isCrit=e===l;
+    // circle
+    svg+=`<circle cx="${p.x}" cy="${p.y}" r="${r}" fill="#fff" stroke="${isCrit?'#dc2626':'#334155'}" stroke-width="${isCrit?2.2:1.5}"/>`;
+    svg+=`<text x="${p.x}" y="${p.y+5}" font-size="14" font-weight="bold" text-anchor="middle" fill="#111">${n}</text>`;
+    // square (Early)
+    const sqX=p.x-boxW/2,sqY=p.y-r-boxH-2;
+    svg+=`<rect x="${sqX}" y="${sqY}" width="${boxW}" height="${boxH}" fill="#fff" stroke="#334155" stroke-width="1.3"/>`;
+    svg+=`<text x="${p.x}" y="${sqY+16}" font-size="12" font-weight="bold" text-anchor="middle" fill="#111">${e}</text>`;
+    // triangle (Late) on top of square
+    const triY=sqY;
+    svg+=`<polygon points="${p.x-boxW/2},${triY} ${p.x+boxW/2},${triY} ${p.x},${triY-triH}" fill="#fff" stroke="#334155" stroke-width="1.3"/>`;
+    svg+=`<text x="${p.x}" y="${triY-8}" font-size="12" font-weight="bold" text-anchor="middle" fill="#111">${l}</text>`;
+  });
+  svg+='</svg>';
+  return `<div class="net-diagram-wrap">${svg}</div>`;
+}
+function nProb(z){
+  const sign=z<0?-1:1;const x=Math.abs(z)/Math.SQRT2;
+  const t=1/(1+0.3275911*x);
+  const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);
+  return 0.5*(1+sign*y);
+}
+function nSolve(){
+  const acts=nReadActs();if(!acts.length){alert('أضف أنشطة');return;}
+  const isPert=nGetMethod()==='pert';
+  const res=nSolveCore(acts,isPert);
+  let prob='';
+  if(isPert){
+    const tsStr=document.getElementById('nTargetTime').value.trim();
+    if(tsStr){
+      const ts=parseFloat(toEn(tsStr));
+      const z=res.stdDev>0?(ts-res.T)/res.stdDev:0;
+      prob=`<br><strong>Ts=${ts} → Z=${z.toFixed(2)}, P≈${(nProb(z)*100).toFixed(2)}%</strong>`;
+    }
+  }
+  const pathStr=res.critPaths.map(p=>p.map(e=>e.name||`${e.u}-${e.v}(dummy)`).join(' → ')).join('  |  ');
+  let h=`<div class="method-box"><div class="method-title"><span>${isPert?'PERT':'CPM'} — تحليل الشبكة</span></div>
+  <div class="summary best"><strong>${isPert?'E(T)':'Time'} = ${res.T.toFixed(2)}</strong>${isPert?`<br><strong>V(T)=${res.totalVar.toFixed(2)} | σ=${res.stdDev.toFixed(2)}</strong>${prob}`:''}<br><strong>المسار الحرج: ${pathStr||'—'}</strong></div>
+  <h3>الرسم الشبكي:</h3>${nDrawSVG(res,isPert)}
+  <h3>جدول الأنشطة:</h3><div class="table-wrap"><table class="t-table"><thead><tr><th>Activity</th><th>Nodes</th>${isPert?'<th>To</th><th>Tm</th><th>Tp</th><th>μ</th><th>σ²</th>':'<th>Duration</th>'}<th>ES</th><th>EF</th><th>LS</th><th>LF</th><th>Slack</th><th>Critical</th></tr></thead><tbody>`;
+  res.edges.forEach(e=>{
+    const orig=acts.find(a=>a.name===e.name);
+    h+=`<tr class="${e.critical?'critical-row':''}"><td>${e.name||'Dummy'}</td><td>${e.u}-${e.v}</td>`;
+    if(isPert&&orig)h+=`<td>${orig.to}</td><td>${orig.tm}</td><td>${orig.tp}</td><td>${e.d.toFixed(2)}</td><td>${(e.varVal||0).toFixed(2)}</td>`;
+    else h+=`<td>${e.durRaw!=null?e.durRaw:e.d}</td>`;
+    h+=`<td>${e.ES.toFixed(2)}</td><td>${e.EF.toFixed(2)}</td><td>${e.LS.toFixed(2)}</td><td>${e.LF.toFixed(2)}</td><td class="${e.critical?'slack-zero':''}">${e.slack.toFixed(2)}</td><td>${e.critical?'✅':'—'}</td></tr>`;
+  });
+  h+='</tbody></table></div></div>';
+  nLast={acts,res,isPert};document.getElementById('nResult').innerHTML=h;
+  document.getElementById('nPdfRow').style.display='block';document.getElementById('nResult').scrollIntoView({behavior:'smooth'});
+}
+function nLoad(){try{return JSON.parse(localStorage.getItem(N_KEY)||'[]');}catch(e){return[];}}
+function nStore(a){try{localStorage.setItem(N_KEY,JSON.stringify(a));}catch(e){}}
+function nCount(){document.getElementById('nSavedCount').textContent=nLoad().length;}
+function nSaveExample(){
+  const acts=nReadActs();if(!acts.length){alert('أضف أنشطة');return;}
+  const name=document.getElementById('nExName').value.trim()||('مثال شبكات '+new Date().toLocaleString('ar-IQ'));
+  const list=nLoad();list.unshift({id:'n_'+Date.now()+'_'+Math.floor(Math.random()*9999),name,method:nGetMethod(),acts,savedAt:Date.now()});
+  if(list.length>60)list.length=60;nStore(list);nCount();alert('✅ تم حفظ: '+name);
+  if(document.getElementById('nSavedList').style.display!=='none')nRenderSaved();
+}
+function nToggleSaved(){const el=document.getElementById('nSavedList');if(el.style.display==='none'||!el.style.display){el.style.display='grid';nRenderSaved();}else el.style.display='none';}
+function nRenderSaved(){
+  const el=document.getElementById('nSavedList'),list=nLoad();
+  if(!list.length){el.innerHTML='<div style="color:#666;font-size:13px;padding:6px">لا توجد أمثلة.</div>';return;}
+  el.innerHTML=list.map(it=>`<div class="saved-item"><div><b>${esc(it.name)}</b><br><small>${it.method.toUpperCase()} • ${it.acts.length} نشاط</small></div><div class="actions"><button class="o" onclick="nLoadEx('${it.id}')">تحميل</button><button class="o danger" onclick="nDelEx('${it.id}')">حذف</button></div></div>`).join('');
+}
+function nLoadEx(id){
+  const it=nLoad().find(x=>x.id===id);if(!it)return;
+  document.getElementById('nMethod').value=it.method;document.getElementById('nExName').value=it.name;
+  nRenderHead();document.getElementById('nActivities').innerHTML='';
+  it.acts.forEach(a=>nAddActivity(a.name,a.preds.join(','),a.dur,a.to,a.tm,a.tp));
+  document.getElementById('nSavedList').style.display='none';nOnMethodChange();nSolve();
+}
+function nDelEx(id){if(!confirm('حذف؟'))return;nStore(nLoad().filter(x=>x.id!==id));nCount();nRenderSaved();}
+function nExportPDF(){
+  if(!nLast)return;const{acts,res,isPert}=nLast;
+  let h=`<div style="text-align:center"><h1>Questions on Network Analysis</h1></div><h3>السؤال:</h3><table class="t-table"><thead><tr><th>Activity</th><th>Predecessors</th>${isPert?'<th>To</th><th>Tm</th><th>Tp</th>':'<th>Duration</th>'}</tr></thead><tbody>${acts.map(a=>`<tr><td>${a.name}</td><td>${a.preds.join(',')||'—'}</td>${isPert?`<td>${a.to}</td><td>${a.tm}</td><td>${a.tp}</td>`:`<td>${a.dur}</td>`}</tr>`).join('')}</tbody></table><div class="page-break"></div><h2>الحل:</h2><div class="method-box"><div class="summary best"><b>${isPert?'E(T)':'Time'}=${res.T.toFixed(2)}</b>${isPert?`<br><b>V(T)=${res.totalVar.toFixed(2)} | σ=${res.stdDev.toFixed(2)}</b>`:''}</div>${nDrawSVG(res,isPert)}<table class="t-table"><thead><tr><th>Act</th><th>Nodes</th><th>Duration/μ</th><th>ES</th><th>EF</th><th>LS</th><th>LF</th><th>Slack</th><th>Crit</th></tr></thead><tbody>${res.edges.map(e=>`<tr class="${e.critical?'critical-row':''}"><td>${e.name||'Dummy'}</td><td>${e.u}-${e.v}</td><td>${e.d.toFixed(2)}</td><td>${e.ES.toFixed(2)}</td><td>${e.EF.toFixed(2)}</td><td>${e.LS.toFixed(2)}</td><td>${e.LF.toFixed(2)}</td><td>${e.slack.toFixed(2)}</td><td>${e.critical?'Yes':'No'}</td></tr>`).join('')}</tbody></table></div>`;
+  document.getElementById('printArea').innerHTML=h;window.print();
+}
 
-    // Topological sort of activities
-    const order = [], vis = {};
-    function visit(name){
-      if(
+/* INIT */
+window.addEventListener('load',()=>{
+  tOnDimChange();tCount();
+  aOnDimChange();aCount();
+  nOnMethodChange();nCount();
+  // تحميل مثال Q5 PERT جاهز افتراضياً
+  nAddActivity('1-2','','','1','1','7');
+  nAddActivity('1-3','','','2','3','10');
+  nAddActivity('2-4','','','1','1','7');
+  nAddActivity('2-5','','','1','3','11');
+  nAddActivity('3-4','','','2','5','8');
+  nAddActivity('4-5','','','1','1','7');
+});
+</script>
+</body>
+</html>
