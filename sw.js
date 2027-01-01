@@ -1,4 +1,4 @@
-const VERSION = 'v1'; // ← غيّر الرقم (v2, v3...) كل ما تحدّث index.html
+const VERSION = 'v2'; // ← غيّرها v3, v4... عند كل تحديث مهم
 const CACHE = 'qsb-calc-' + VERSION;
 const ASSETS = ['./', './index.html', './manifest.json'];
 
@@ -19,17 +19,20 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
+  const url = new URL(req.url);
   const isHTML = req.destination === 'document'
-    || req.url.endsWith('/')
-    || req.url.endsWith('.html');
+    || url.pathname.endsWith('/')
+    || url.pathname.endsWith('.html');
 
   if (isHTML) {
     e.respondWith(
-      fetch(req).then(res => {
-        const copy = res.clone();
-        caches.open(CACHE).then(c => c.put(req, copy));
-        return res;
-      }).catch(() => caches.match(req).then(r => r || caches.match('./index.html')))
+      fetch(req, { cache: 'no-store' })
+        .then(res => {
+          const copy = res.clone();
+          caches.open(CACHE).then(c => c.put(req, copy));
+          return res;
+        })
+        .catch(() => caches.match(req).then(r => r || caches.match('./index.html')))
     );
   } else {
     e.respondWith(
@@ -40,4 +43,8 @@ self.addEventListener('fetch', e => {
       }))
     );
   }
+});
+
+self.addEventListener('message', e => {
+  if (e.data === 'SKIP_WAITING') self.skipWaiting();
 });
