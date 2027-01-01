@@ -37,7 +37,7 @@ button.o{background:#fff;color:var(--primary);border:1px solid var(--primary);pa
 button.o.danger{color:#b02a37;border-color:#b02a37}
 .method-label{font-size:13px;font-weight:bold;color:var(--primary);margin-top:6px}
 
-/* LTR للجداول والمصفوفات والرسم والسمبلكس */
+/* LTR */
 #tGrid,#aGrid,#nHead,#nActivities,.table-wrap,table.t-table,table.a-table,.net-diagram-wrap,.act-row,.act-head,
 .simplex-input-wrap,table.s-table,.simplex-std{direction:ltr}
 
@@ -149,7 +149,7 @@ table.s-table th.pivot-col{background:#bae6fd}
       <div class="card" onclick="open_('transport')"><h3>🚚 نماذج النقل (Transportation)</h3><p>الركن الشمالي الغربي • أقل تكلفة • فوغل VAM — شرح تحت كل خطوة</p></div>
       <div class="card" onclick="open_('assignment')"><h3>👷 نماذج التخصيص (Assignment)</h3><p>الطريقة المجرية • خطوط متقطعة • تقليل/تعظيم — شرح تحت كل خطوة</p></div>
       <div class="card" onclick="open_('network')"><h3>🕸️ تحليل الشبكات (CPM & PERT)</h3><p>دائرة + مربع + مثلث • خطوط مزدوجة • مطابق للمنهج</p></div>
-      <div class="card" onclick="open_('simplex')"><h3>📈 البرمجة الخطية — السمبلكس (Simplex)</h3><p>Max / Min • قاعدة الإشارات مثل Example 1.14 • إدخال ملائم للموبايل</p></div>
+      <div class="card" onclick="open_('simplex')"><h3>📈 البرمجة الخطية — السمبلكس (Simplex)</h3><p>Max / Min • قاعدة الإشارات • إدخال ملائم للموبايل</p></div>
       <div class="card dis"><h3>🎲 تحليل القرار</h3><p>قريباً</p></div>
       <div class="card dis"><h3>📦 المخزون (EOQ)</h3><p>قريباً</p></div>
     </div>
@@ -285,7 +285,7 @@ table.s-table th.pivot-col{background:#bae6fd}
             <option value="min">تقليل (Min Z)</option>
           </select>
         </label>
-        <label>تسمية المثال<br><input type="text" id="sExName" placeholder="مثال: Example 1.14"></label>
+        <label>تسمية المثال<br><input type="text" id="sExName" placeholder="مثال: Question 1"></label>
         <div class="btn-row">
           <button class="s" onclick="sSaveExample()">💾 حفظ المثال</button>
           <button class="o" onclick="sToggleSaved()">📂 الأمثلة المحفوظة (<span id="sSavedCount">0</span>)</button>
@@ -695,7 +695,7 @@ function nExportPDF(){
 }
 
 /* ===== 4) SIMPLEX ===== */
-const S_KEY='qsb_simplex_v4';let sLast=null;
+const S_KEY='qsb_simplex_v5';let sLast=null;
 function gcd(a,b){a=a<0n?-a:a;b=b<0n?-b:b;while(b){const t=a%b;a=b;b=t;}return a||1n;}
 class Frac{
   constructor(n=0n,d=1n){if(typeof n==='number')n=BigInt(n);if(typeof d==='number')d=BigInt(d);if(d===0n)throw new Error('div0');if(d<0n){n=-n;d=-d;}const g=gcd(n,d);this.n=n/g;this.d=d/g;}
@@ -808,12 +808,19 @@ function sSolveProblem(prob){
     else if(Ops[i]==='>='){T[i][slackIdx[i]]=new Frac(-1n,1n);T[i][artIdx[i]]=new Frac(1n,1n);basis.push(varNames[artIdx[i]]);}
     else{T[i][artIdx[i]]=new Frac(1n,1n);basis.push(varNames[artIdx[i]]);}
   }
+  // Z-row: Z - cX = 0
   for(let j=0;j<n;j++)T[m][j]=c[j].neg();
   if(numArt>0){
-    const sign=isMin?1n:-1n;
-    const fac=new Frac(sign*M.n,1n);
+    // Set Big-M initial coeff for A columns in Z-row
     for(let i=0;i<m;i++){
       if(artIdx[i]!==-1){
+        T[m][artIdx[i]]=isMin?new Frac(-M.n,1n):new Frac(M.n,1n);
+      }
+    }
+    // Eliminate A from Z-row
+    for(let i=0;i<m;i++){
+      if(artIdx[i]!==-1){
+        const fac=isMin?M:new Frac(-M.n,1n);
         for(let j=0;j<=numCols;j++)T[m][j]=T[m][j].add(T[i][j].mul(fac));
       }
     }
@@ -850,6 +857,9 @@ function sSolveProblem(prob){
     }
   }
   if(iter>=maxIter)status='max_iter';
+  if(status==='optimal'){
+    for(let i=0;i<m;i++)if(basis[i]&&basis[i].startsWith('A')&&T[i][numCols].n>0n)status='infeasible';
+  }
   const sol={};for(let j=0;j<numCols;j++)sol[varNames[j]]=new Frac(0n,1n);
   for(let i=0;i<m;i++)if(basis[i])sol[basis[i]]=T[i][numCols];
   const Zval=T[m][numCols];
@@ -939,7 +949,8 @@ function sSolve(){
     for(let s=1;s<=res.numSlack;s++){const name=`S${s}`,v=sol[name]||new Frac(0n,1n);if(v.n>0n)slackText+=` and there is a surplus in the ${s}${s===1?'st':(s===2?'nd':'th')} constraint of ${name} = ${fmtFrac(v,hasDec)}.`;}
     let finalText='';
     if(status==='optimal')finalText=`So, the optimal solution is Z = ${fmtFrac(Zval,hasDec)}, where ${xParts.join(', ')}${slackText}`;
-    else if(status==='unbounded')finalText='The solution is unbounded (الحل غير محدود). تأكد من إشارات القيود (استخدم ≤ لمشاكل الموارد المحدودة) ومن اختيار Min أو Max بشكل صحيح.';
+    else if(status==='unbounded')finalText='The solution is unbounded (الحل غير محدود). تأكد من إشارات القيود (استخدم ≤ لمشاكل الموارد المحدودة) ومن اختيار Min أو Max.';
+    else if(status==='infeasible')finalText='No feasible solution (لا يوجد حل ممكن) بسبب القيود ≥ أو =.';
     else finalText='لم يتم الوصول للحل الأمثل ضمن الحد الأقصى للتكرارات.';
     const ta0=tableaus[0];
     let initBasic=[];
