@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>حاسبة QSB الشاملة</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#1e3a5f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="QSB Calc">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <style>
 :root{--primary:#1e3a5f;--accent:#2e7d32;--bg:#f4f6f9;--card:#fff;--border:#cfd8e3}
 *{box-sizing:border-box}
@@ -36,11 +42,8 @@ button.s{background:var(--primary);color:#fff;border:none;padding:10px 14px;bord
 button.o{background:#fff;color:var(--primary);border:1px solid var(--primary);padding:9px 12px;border-radius:8px;font-size:13px;cursor:pointer}
 button.o.danger{color:#b02a37;border-color:#b02a37}
 .method-label{font-size:13px;font-weight:bold;color:var(--primary);margin-top:6px}
-
-/* LTR للجداول والمصفوفات والرسم والسمبلكس */
 #tGrid,#aGrid,#nHead,#nActivities,.table-wrap,table.t-table,table.a-table,.net-diagram-wrap,.act-row,.act-head,
 .simplex-input-wrap,table.s-table,.simplex-std{direction:ltr}
-
 .table-wrap{overflow-x:auto;margin:8px 0;padding:6px 2px}
 table.t-table{width:100%;border-collapse:collapse;background:#fff;font-size:12px;min-width:max-content}
 table.t-table th,table.t-table td{border:1px solid #8a99ad;padding:4px 5px;text-align:center;vertical-align:middle}
@@ -54,7 +57,6 @@ td.hl-cell{outline:2px solid #198754;outline-offset:-2px;background:#d1e7dd!impo
 td.hist-td{background:#f8fafc;font-size:10px;line-height:1.4;max-width:95px;white-space:normal;word-break:break-word}
 .h-prev{color:#999;text-decoration:line-through;margin:0 1px}
 .h-curr{font-weight:bold;color:#0d6efd;margin:0 1px}.h-curr.zero{color:#dc3545}
-
 table.a-table{width:100%;border-collapse:collapse;background:#fff;font-size:13px;min-width:max-content;position:relative}
 table.a-table th,table.a-table td{border:1px solid #8a99ad;padding:8px 10px;text-align:center;position:relative;overflow:visible}
 table.a-table th{background:#e8eef5;color:#1e3a5f;font-weight:bold}
@@ -70,7 +72,6 @@ table.a-table td.assigned.has-h-line::after{display:none}table.a-table td.assign
 .line-tag-v{display:inline-flex;align-items:center;gap:5px;background:#dbeafe;color:#1e40af;padding:2px 8px;border-radius:5px;font-size:11px;font-weight:bold}
 .dash-sample-h{display:inline-block;width:18px;height:0;border-top:2.5px dashed #dc2626}
 .dash-sample-v{display:inline-block;width:0;height:14px;border-left:2.5px dashed #2563eb}
-
 .act-row{display:grid;gap:4px;margin-bottom:5px;align-items:center}
 .act-head{display:grid;gap:4px;font-size:11px;font-weight:bold;color:var(--primary);margin-bottom:4px;text-align:center}
 .act-row input{padding:6px 4px;border:1px solid var(--border);border-radius:6px;font-size:13px;text-align:center;width:100%}
@@ -89,12 +90,9 @@ table.a-table td.assigned.has-h-line::after{display:none}table.a-table td.assign
 .comparison-table th{background:var(--primary);color:#fff;padding:6px}
 .comparison-table td{border:1px solid var(--border);padding:6px;text-align:center}
 .comparison-table tr.win td{background:#d1e7dd;font-weight:bold}
-
 .net-result-box{background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px;margin:12px 0}
 .net-result-lines{direction:ltr;text-align:left;font-size:14px;line-height:1.8;font-weight:bold;color:#111;margin-top:8px}
 .net-result-lines div{margin:3px 0}
-
-/* Simplex */
 .simplex-std{background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px;margin:8px 0;font-family:"Cambria Math",Georgia,serif;font-size:14px;line-height:1.7;overflow-x:auto}
 .simplex-std .eq{margin:2px 0;white-space:nowrap}
 table.s-table{width:100%;border-collapse:collapse;background:#fff;font-size:13px;min-width:max-content;margin:8px 0;border:1.5px solid #333}
@@ -110,7 +108,6 @@ table.s-table th.pivot-col{background:#bae6fd}
 .leave-arrow{display:inline-block;color:#1d4ed8;font-weight:bold;margin:0 3px}
 .simplex-iter-title{font-size:14px;font-weight:bold;color:var(--primary);margin:12px 0 4px;direction:ltr;text-align:left}
 .simplex-iter-meta{font-size:12px;color:#333;margin:4px 0 6px;direction:ltr;text-align:left;background:#f8fafc;padding:6px 8px;border-radius:6px;border:1px dashed #cbd5e1}
-
 .simplex-input-wrap{background:#fff;border:1px solid var(--border);border-radius:12px;padding:8px;margin:8px 0;overflow:visible}
 .simplex-row{display:flex;align-items:center;gap:4px;margin-bottom:8px;flex-wrap:wrap;width:100%}
 .simplex-row.constraint{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:6px;position:relative}
@@ -119,7 +116,6 @@ table.s-table th.pivot-col{background:#bae6fd}
 .simplex-row input[type=text],.simplex-row input[type=number],.simplex-row select{padding:5px 4px;border:1px solid var(--border);border-radius:6px;font-size:13px;text-align:center;width:50px}
 .simplex-row select.op{width:52px}
 .simplex-row .plus{font-weight:bold;color:#555;margin:0;font-size:12px}
-
 #printArea{display:none}
 @media print{
   *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
@@ -155,7 +151,6 @@ table.s-table th.pivot-col{background:#bae6fd}
     </div>
   </div>
 
-  <!-- TRANSPORT -->
   <div id="transport" class="screen">
     <button class="back" onclick="open_('home')">← رجوع للقائمة الرئيسية</button>
     <h2>نماذج النقل (Transportation)</h2>
@@ -189,7 +184,6 @@ table.s-table th.pivot-col{background:#bae6fd}
     <div id="tPdfRow" class="btn-row" style="display:none"><button class="p" onclick="tExportPDF()">📄 حفظ PDF</button></div>
   </div>
 
-  <!-- ASSIGNMENT -->
   <div id="assignment" class="screen">
     <button class="back" onclick="open_('home')">← رجوع</button>
     <h2>نماذج التخصيص (Assignment — Hungarian)</h2>
@@ -223,7 +217,6 @@ table.s-table th.pivot-col{background:#bae6fd}
     <div id="aPdfRow" class="btn-row" style="display:none"><button class="p" onclick="aExportPDF()">📄 حفظ PDF</button></div>
   </div>
 
-  <!-- NETWORK -->
   <div id="network" class="screen">
     <button class="back" onclick="open_('home')">← رجوع</button>
     <h2>تحليل الشبكات (CPM & PERT)</h2>
@@ -268,7 +261,6 @@ table.s-table th.pivot-col{background:#bae6fd}
     <div id="nPdfRow" class="btn-row" style="display:none"><button class="p" onclick="nExportPDF()">📄 حفظ PDF</button></div>
   </div>
 
-  <!-- SIMPLEX -->
   <div id="simplex" class="screen">
     <button class="back" onclick="open_('home')">← رجوع</button>
     <h2>البرمجة الخطية — السمبلكس (Simplex / Big-M)</h2>
@@ -293,7 +285,6 @@ table.s-table th.pivot-col{background:#bae6fd}
       </div>
       <div id="sSavedList" class="saved-list" style="display:none"></div>
     </div>
-
     <div id="sDataArea">
       <h3>إدخال دالة الهدف والقيود (يدعم الكسور 1/2 والعشرية 0.25 والسالب -5)</h3>
       <div class="simplex-input-wrap">
@@ -304,7 +295,6 @@ table.s-table th.pivot-col{background:#bae6fd}
         <button class="p" onclick="sSolve()">🚀 حل (Simplex / Big-M تلقائياً)</button>
       </div>
     </div>
-
     <div id="sResult"></div>
     <div id="sPdfRow" class="btn-row" style="display:none"><button class="p" onclick="sExportPDF()">📄 حفظ PDF (السؤال ثم الحل)</button></div>
   </div>
@@ -407,7 +397,6 @@ function tVAM(costs,sup,dem){
     for(let i=0;i<R;i++)if(rp[i]>bp){bp=rp[i];isRow=true;idx=i;}
     for(let j=0;j<C;j++)if(cp[j]>bp){bp=cp[j];isRow=false;idx=j;}
     if(bp<0)break;
-    // تسجيل الجزاءات لهذه التكرارة
     const rpDisp=rp.map(v=>v<0?null:v);
     for(let r=0;r<R;r++) rowPenHist[r].push(rpDisp[r]);
     colPenIters.push(cp.map(v=>v<0?null:v));
@@ -1122,15 +1111,82 @@ window.addEventListener('load',()=>{
   nRenderHead();nOnMethodChange();nCount();
   sBuildInputs();sCount();
 });
-</script>
-<link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#1e3a5f">
-<script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js');
-  });
-}
+
+/* ===== PWA: Auto-update + Install ===== */
+(function(){
+  if ('serviceWorker' in navigator) {
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (refreshing) return;
+      refreshing = true;
+      window.location.reload();
+    });
+
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').then(reg => {
+        const checkUpdate = () => reg.update().catch(()=>{});
+        checkUpdate();
+        window.addEventListener('online', checkUpdate);
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') checkUpdate();
+        });
+        reg.addEventListener('updatefound', () => {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', () => {
+            if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+              nw.postMessage('SKIP_WAITING');
+            }
+          });
+        });
+      }).catch(console.error);
+    });
+  }
+
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches
+    || window.navigator.standalone === true;
+
+  const bar = document.createElement('div');
+  bar.id = 'installBar';
+  bar.style.cssText = 'position:fixed;bottom:0;left:0;right:0;background:#1e3a5f;color:#fff;padding:10px 12px;display:none;align-items:center;justify-content:space-between;gap:8px;z-index:99999;font-family:system-ui,Tahoma,Arial,sans-serif;direction:rtl;box-shadow:0 -2px 8px rgba(0,0,0,.25)';
+  bar.innerHTML = '<span style="font-size:13px;line-height:1.4">📲 ثبّت التطبيق على جهازك للوصول السريع وبدون إنترنت</span><button id="installBtn" style="background:#2e7d32;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-size:13px;font-weight:bold">تثبيت</button>';
+  document.body.appendChild(bar);
+
+  let deferredPrompt = null;
+  if (!isStandalone) {
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      bar.style.display = 'flex';
+    });
+
+    document.getElementById('installBtn').addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      bar.style.display = 'none';
+    });
+
+    window.addEventListener('appinstalled', () => {
+      bar.style.display = 'none';
+      deferredPrompt = null;
+    });
+  }
+
+  const ua = navigator.userAgent || '';
+  const isIOS = /iPad|iPhone|iPod/.test(ua);
+  const isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+  if (isIOS && isSafari && !isStandalone) {
+    setTimeout(() => {
+      if (bar.style.display === 'flex') return;
+      bar.innerHTML = '<span style="font-size:13px;line-height:1.4">📲 للتثبيت على الآيفون: اضغط زر المشاركة ⬆️ ثم «إضافة إلى الشاشة الرئيسية»</span><button id="iosClose" style="background:transparent;color:#fff;border:1px solid #fff;border-radius:8px;padding:6px 10px;font-size:12px">حسناً</button>';
+      bar.style.display = 'flex';
+      const c = document.getElementById('iosClose');
+      if (c) c.addEventListener('click', () => bar.style.display = 'none');
+    }, 2500);
+  }
+})();
 </script>
 </body>
 </html>
