@@ -799,7 +799,7 @@ function sSolveProblem(prob){
     if(Ops[i]==='>='||Ops[i]==='='){artIdx[i]=n+numSlack+ac;varNames.push(`A${ac+1}`);ac++;}
   }
   const M=new Frac(1000000n,1n);
-  const T=Array.from({length:m+1},()=>Array(numCols+1).fill(null).map(()=>new Frac(0n,1n)));
+  let T=Array.from({length:m+1},()=>Array(numCols+1).fill(null).map(()=>new Frac(0n,1n)));
   const basis=[];
   for(let i=0;i<m;i++){
     for(let j=0;j<n;j++)T[i][j]=A[i][j];
@@ -810,7 +810,6 @@ function sSolveProblem(prob){
   }
   for(let j=0;j<n;j++)T[m][j]=c[j].neg();
   if(numArt>0){
-    // Correct Big-M sign: Min => Z - cX - M*A = 0 => add M*row; Max => Z - cX + M*A = 0 => sub M*row
     const sign=isMin?1n:-1n;
     const fac=new Frac(sign*M.n,1n);
     for(let i=0;i<m;i++){
