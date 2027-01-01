@@ -37,7 +37,7 @@ button.o{background:#fff;color:var(--primary);border:1px solid var(--primary);pa
 button.o.danger{color:#b02a37;border-color:#b02a37}
 .method-label{font-size:13px;font-weight:bold;color:var(--primary);margin-top:6px}
 
-/* LTR للجداول والمصفوفات والرسم */
+/* LTR للجداول والمصفوفات والرسم والسمبلكس */
 #tGrid,#aGrid,#nHead,#nActivities,.table-wrap,table.t-table,table.a-table,.net-diagram-wrap,.act-row,.act-head,
 .simplex-input-wrap,table.s-table,.simplex-std{direction:ltr}
 
@@ -94,7 +94,7 @@ table.a-table td.assigned.has-h-line::after{display:none}table.a-table td.assign
 .net-result-lines{direction:ltr;text-align:left;font-size:14px;line-height:1.8;font-weight:bold;color:#111;margin-top:8px}
 .net-result-lines div{margin:3px 0}
 
-/* Simplex */
+/* Simplex input responsive on mobile (wrap) */
 .simplex-std{background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px;margin:8px 0;font-family:"Cambria Math",Georgia,serif;font-size:14px;line-height:1.7;overflow-x:auto}
 .simplex-std .eq{margin:2px 0;white-space:nowrap}
 table.s-table{width:100%;border-collapse:collapse;background:#fff;font-size:13px;min-width:max-content;margin:8px 0;border:1.5px solid #333}
@@ -111,12 +111,15 @@ table.s-table th.pivot-col{background:#bae6fd}
 .simplex-iter-title{font-size:14px;font-weight:bold;color:var(--primary);margin:12px 0 4px;direction:ltr;text-align:left}
 .simplex-iter-meta{font-size:12px;color:#333;margin:4px 0 6px;direction:ltr;text-align:left;background:#f8fafc;padding:6px 8px;border-radius:6px;border:1px dashed #cbd5e1}
 
-.simplex-input-wrap{background:#fff;border:1px solid var(--border);border-radius:12px;padding:10px;margin:8px 0;overflow-x:auto}
-.simplex-row{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:nowrap;min-width:max-content}
-.simplex-row .var-lbl{font-weight:bold;font-size:13px;color:var(--primary);min-width:48px;text-align:center}
-.simplex-row input[type=text],.simplex-row input[type=number],.simplex-row select{padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-size:14px;text-align:center;width:64px}
-.simplex-row select.op{width:64px}
-.simplex-row .plus{font-weight:bold;color:#555;margin:0 1px}
+.simplex-input-wrap{background:#fff;border:1px solid var(--border);border-radius:12px;padding:8px;margin:8px 0;overflow:visible}
+.simplex-row{display:flex;align-items:center;gap:4px;margin-bottom:8px;flex-wrap:wrap;width:100%}
+.simplex-row.constraint{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:6px;position:relative}
+.simplex-row .c-lbl{font-weight:bold;font-size:12px;color:#fff;background:var(--primary);padding:2px 6px;border-radius:4px;margin-right:4px}
+.simplex-row .var-lbl{font-weight:bold;font-size:12px;color:var(--primary);min-width:22px;text-align:center}
+.simplex-row input[type=text],.simplex-row input[type=number],.simplex-row select{padding:5px 4px;border:1px solid var(--border);border-radius:6px;font-size:13px;text-align:center;width:50px}
+.simplex-row select.op{width:52px}
+.simplex-row .plus{font-weight:bold;color:#555;margin:0;font-size:12px}
+.simplex-row .rhs-lbl{font-weight:bold;font-size:12px;color:var(--primary);margin:0 2px}
 
 #printArea{display:none}
 @media print{
@@ -147,7 +150,7 @@ table.s-table th.pivot-col{background:#bae6fd}
       <div class="card" onclick="open_('transport')"><h3>🚚 نماذج النقل (Transportation)</h3><p>الركن الشمالي الغربي • أقل تكلفة • فوغل VAM — شرح تحت كل خطوة</p></div>
       <div class="card" onclick="open_('assignment')"><h3>👷 نماذج التخصيص (Assignment)</h3><p>الطريقة المجرية • خطوط متقطعة • تقليل/تعظيم — شرح تحت كل خطوة</p></div>
       <div class="card" onclick="open_('network')"><h3>🕸️ تحليل الشبكات (CPM & PERT)</h3><p>دائرة + مربع + مثلث • خطوط مزدوجة • مطابق للمنهج</p></div>
-      <div class="card" onclick="open_('simplex')"><h3>📈 البرمجة الخطية — السمبلكس (Simplex)</h3><p>Max / Min • قاعدة الإشارات مثل Example 1.14 • شرح تحت كل جدول</p></div>
+      <div class="card" onclick="open_('simplex')"><h3>📈 البرمجة الخطية — السمبلكس (Simplex)</h3><p>Max / Min • قاعدة الإشارات مثل Example 1.14 • إدخال ملائم للموبايل</p></div>
       <div class="card dis"><h3>🎲 تحليل القرار</h3><p>قريباً</p></div>
       <div class="card dis"><h3>📦 المخزون (EOQ)</h3><p>قريباً</p></div>
     </div>
@@ -293,7 +296,7 @@ table.s-table th.pivot-col{background:#bae6fd}
     </div>
 
     <div id="sDataArea">
-      <h3>إدخال دالة الهدف والقيود (يدعم الكسور مثل 1/2 والعشرية مثل 0.25 والسالب مثل -5)</h3>
+      <h3>إدخال دالة الهدف والقيود (يدعم الكسور 1/2 والعشرية 0.25 والسالب -5)</h3>
       <div class="simplex-input-wrap">
         <div id="sObjectiveRow"></div>
         <div id="sConstraints"></div>
@@ -724,37 +727,9 @@ function fmtFrac(f,useDec){
   if(f.d===1n)return f.n.toString();
   return `${f.n}/${f.d}`;
 }
-function sOnTypeChange(){sClear();} // لا يعيد بناء الخانات ولا يمسح القيم
+function sOnTypeChange(){sClear();} // لا يمسح القيم المدخلة
 function sOnDimChange(){sClear();sBuildInputs();}
 function sClear(){document.getElementById('sResult').innerHTML='';document.getElementById('sPdfRow').style.display='none';sLast=null;}
-function sBuildInputs(){
-  const old=sReadProblemRaw();
-  const n=Math.max(1,Math.min(8,parseInt(document.getElementById('sN').value,10)||2));
-  const m=Math.max(1,Math.min(8,parseInt(document.getElementById('sM').value,10)||2));
-  const objRow=document.getElementById('sObjectiveRow');
-  let oh='<div class="simplex-row"><span class="var-lbl">Z =</span>';
-  for(let j=0;j<n;j++){
-    let def=(old&&old.cStr&&old.cStr[j]!==undefined)?old.cStr[j]:(j===0?'2':(j===1?'3':'0'));
-    oh+=`<input type="text" class="s-c" data-j="${j}" value="${def}" placeholder="0" oninput="sClear()"><span class="var-lbl">X${j+1}</span>`;
-    if(j<n-1)oh+='<span class="plus">+</span>';
-  }
-  oh+='</div>';objRow.innerHTML=oh;
-  const cons=document.getElementById('sConstraints');let ch='';
-  for(let i=0;i<m;i++){
-    ch+='<div class="simplex-row">';
-    for(let j=0;j<n;j++){
-      let def=(old&&old.aStr&&old.aStr[i]&&old.aStr[i][j]!==undefined)?old.aStr[i][j]:(i===0?(j===0?'3':(j===1?'6':'1')):(i===1?(j===0?'2':(j===1?'1':'1')):'1'));
-      ch+=`<input type="text" class="s-a" data-i="${i}" data-j="${j}" value="${def}" placeholder="0" oninput="sClear()"><span class="var-lbl">X${j+1}</span>`;
-      if(j<n-1)ch+='<span class="plus">+</span>';
-    }
-    let opDef=(old&&old.ops&&old.ops[i])?old.ops[i]:'<=';
-    ch+=`<select class="s-op op" data-i="${i}" onchange="sClear()"><option value="<=" ${opDef==='<='?'selected':''}>&le;</option><option value=">=" ${opDef==='>='?'selected':''}>&ge;</option><option value="=" ${opDef==='='?'selected':''}>=</option></select>`;
-    let bDef=(old&&old.bStr&&old.bStr[i]!==undefined)?old.bStr[i]:(i===0?'24':(i===1?'10':'40'));
-    ch+=`<input type="text" class="s-b" data-i="${i}" value="${bDef}" placeholder="RHS" oninput="sClear()">`;
-    ch+='</div>';
-  }
-  cons.innerHTML=ch;
-}
 function sReadProblemRaw(){
   const nEl=document.getElementById('sN');if(!nEl)return null;
   const n=Math.max(1,parseInt(nEl.value,10)||2);
@@ -769,6 +744,35 @@ function sReadProblemRaw(){
   }
   return {n,m,cStr,aStr,bStr,ops};
 }
+function sBuildInputs(){
+  const old=sReadProblemRaw();
+  const n=Math.max(1,Math.min(8,parseInt(document.getElementById('sN').value,10)||2));
+  const m=Math.max(1,Math.min(8,parseInt(document.getElementById('sM').value,10)||2));
+  const objRow=document.getElementById('sObjectiveRow');
+  let oh='<div class="simplex-row"><span class="c-lbl">Z</span><span class="var-lbl">=</span>';
+  for(let j=0;j<n;j++){
+    let def=(old&&old.cStr&&old.cStr[j]!==undefined&&old.cStr[j]!=='')?old.cStr[j]:(j===0?'2':(j===1?'3':'0'));
+    oh+=`<input type="text" class="s-c" data-j="${j}" value="${esc(def)}" placeholder="0" oninput="sClear()"><span class="var-lbl">X${j+1}</span>`;
+    if(j<n-1)oh+='<span class="plus">+</span>';
+  }
+  oh+='</div>';objRow.innerHTML=oh;
+  const cons=document.getElementById('sConstraints');let ch='';
+  for(let i=0;i<m;i++){
+    ch+='<div class="simplex-row constraint">';
+    ch+=`<span class="c-lbl">C${i+1}</span>`;
+    for(let j=0;j<n;j++){
+      let def=(old&&old.aStr&&old.aStr[i]&&old.aStr[i][j]!==undefined&&old.aStr[i][j]!=='')?old.aStr[i][j]:(i===0?(j===0?'3':(j===1?'6':'1')):(i===1?(j===0?'2':(j===1?'1':'1')):'1'));
+      ch+=`<input type="text" class="s-a" data-i="${i}" data-j="${j}" value="${esc(def)}" placeholder="0" oninput="sClear()"><span class="var-lbl">X${j+1}</span>`;
+      if(j<n-1)ch+='<span class="plus">+</span>';
+    }
+    let opDef=(old&&old.ops&&old.ops[i])?old.ops[i]:'<=';
+    ch+=`<select class="s-op op" data-i="${i}" onchange="sClear()"><option value="<=" ${opDef==='<='?'selected':''}>≤</option><option value=">=" ${opDef==='>='?'selected':''}>≥</option><option value="=" ${opDef==='='?'selected':''}>=</option></select>`;
+    let bDef=(old&&old.bStr&&old.bStr[i]!==undefined&&old.bStr[i]!=='')?old.bStr[i]:(i===0?'24':(i===1?'10':'40'));
+    ch+=`<span class="rhs-lbl">=</span><input type="text" class="s-b" data-i="${i}" value="${esc(bDef)}" placeholder="RHS" oninput="sClear()">`;
+    ch+='</div>';
+  }
+  cons.innerHTML=ch;
+}
 function sReadProblem(){
   const raw=sReadProblemRaw();
   const objType=document.getElementById('sObjType').value;
@@ -782,7 +786,6 @@ function sSolveProblem(prob){
   const {n,m,objType,c,a,b,ops,hasDec}=prob;
   const isMin=objType==='min';
   const A=a.map(r=>r.map(v=>v)),B=b.map(v=>v),Ops=[...ops];
-  // RHS >= 0
   for(let i=0;i<m;i++){
     if(B[i].n<0n){B[i]=B[i].neg();for(let j=0;j<n;j++)A[i][j]=A[i][j].neg();if(Ops[i]==='<=')Ops[i]='>=';else if(Ops[i]==='>=')Ops[i]='<=';}
   }
@@ -864,12 +867,9 @@ function sBuildStdHTML(prob){
   }
   for(let i=0;i<m;i++)obj+=` + 0 S${i+1}`;
   h+=`<div class="eq">${obj}</div>`;
-  // Equation Z - sum c_j X_j = 0
   let zEq='Z';
   for(let j=0;j<n;j++){
-    const v=c[j],neg=v.n<0n;
-    // Z - cX = 0 => if c=-5, -c=+5 => ' + 5X'
-    const coeff=v.neg();
+    const coeff=c[j].neg();
     zEq+=`${coeff.n<0n?' - ':' + '}${fmtFrac(coeff.n<0n?coeff.neg():coeff,hasDec)} X${j+1}`;
   }
   for(let i=0;i<m;i++)zEq+=` + 0 S${i+1}`;
@@ -891,8 +891,8 @@ function sBuildStdHTML(prob){
 function sTableauExplain(ta,varNames,hasDec,isMin){
   if(ta.isOptimal){
     return isMin
-      ? 'جميع معاملات صف Z أصبحت سالبة أو صفر (لا يوجد أي معامل موجب). في مشكلة التقليل، هذا يعني أننا لا نستطيع تقليل Z أكثر، ووصلنا إلى الحل الأمثل (Optimal Solution).'
-      : 'جميع معاملات صف Z أصبحت موجبة أو صفر (لا يوجد أي معامل سالب). في مشكلة التعظيم، هذا يعني أننا لا نستطيع زيادة Z أكثر، ووصلنا إلى الحل الأمثل (Optimal Solution).';
+      ? 'جميع معاملات صف Z أصبحت سالبة أو صفر (لا يوجد أي معامل موجب). في مشكلة التقليل، هذا يعني أننا وصلنا إلى الحل الأمثل (Optimal Solution).'
+      : 'جميع معاملات صف Z أصبحت موجبة أو صفر (لا يوجد أي معامل سالب). في مشكلة التعظيم، هذا يعني أننا وصلنا إلى الحل الأمثل (Optimal Solution).';
   }
   const ent=varNames[ta.entering],lev=ta.basis[ta.leaving];
   const ratioParts=[];
@@ -939,8 +939,6 @@ function sSolve(){
     if(status==='optimal')finalText=`So, the optimal solution is Z = ${fmtFrac(Zval,hasDec)}, where ${xParts.join(', ')}${slackText}`;
     else if(status==='unbounded')finalText='The solution is unbounded (الحل غير محدود).';
     else finalText='لم يتم الوصول للحل الأمثل ضمن الحد الأقصى للتكرارات.';
-    
-    // Initial basic feasible solution text (like Example 1.14)
     const ta0=tableaus[0];
     let initBasic=[];
     if(ta0){
@@ -988,23 +986,22 @@ function sRenderSaved(){
 function sLoadEx(id){
   const it=sLoad().find(x=>x.id===id);if(!it)return;
   document.getElementById('sN').value=it.n;document.getElementById('sM').value=it.m;document.getElementById('sObjType').value=it.objType;document.getElementById('sExName').value=it.name;
-  // rebuild without losing strings
-  const tmpObj=document.getElementById('sObjectiveRow');
   sBuildInputsFromSaved(it);
   document.getElementById('sSavedList').style.display='none';sClear();sSolve();
 }
 function sBuildInputsFromSaved(it){
   const n=it.n,m=it.m;
   const objRow=document.getElementById('sObjectiveRow');
-  let oh='<div class="simplex-row"><span class="var-lbl">Z =</span>';
+  let oh='<div class="simplex-row"><span class="c-lbl">Z</span><span class="var-lbl">=</span>';
   for(let j=0;j<n;j++){oh+=`<input type="text" class="s-c" data-j="${j}" value="${esc(it.cStr[j])}" placeholder="0" oninput="sClear()"><span class="var-lbl">X${j+1}</span>`;if(j<n-1)oh+='<span class="plus">+</span>';}
   oh+='</div>';objRow.innerHTML=oh;
   const cons=document.getElementById('sConstraints');let ch='';
   for(let i=0;i<m;i++){
-    ch+='<div class="simplex-row">';
+    ch+='<div class="simplex-row constraint">';
+    ch+=`<span class="c-lbl">C${i+1}</span>`;
     for(let j=0;j<n;j++){ch+=`<input type="text" class="s-a" data-i="${i}" data-j="${j}" value="${esc(it.aStr[i][j])}" placeholder="0" oninput="sClear()"><span class="var-lbl">X${j+1}</span>`;if(j<n-1)ch+='<span class="plus">+</span>';}
-    ch+=`<select class="s-op op" data-i="${i}" onchange="sClear()"><option value="<=" ${it.ops[i]==='<='?'selected':''}>&le;</option><option value=">=" ${it.ops[i]==='>='?'selected':''}>&ge;</option><option value="=" ${it.ops[i]==='='?'selected':''}>=</option></select>`;
-    ch+=`<input type="text" class="s-b" data-i="${i}" value="${esc(it.bStr[i])}" placeholder="RHS" oninput="sClear()">`;
+    ch+=`<select class="s-op op" data-i="${i}" onchange="sClear()"><option value="<=" ${it.ops[i]==='<='?'selected':''}>≤</option><option value=">=" ${it.ops[i]==='>='?'selected':''}>≥</option><option value="=" ${it.ops[i]==='='?'selected':''}>=</option></select>`;
+    ch+=`<span class="rhs-lbl">=</span><input type="text" class="s-b" data-i="${i}" value="${esc(it.bStr[i])}" placeholder="RHS" oninput="sClear()">`;
     ch+='</div>';
   }
   cons.innerHTML=ch;
