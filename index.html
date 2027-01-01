@@ -79,16 +79,14 @@ table.a-table td.assigned.has-v-line::before{display:none}
 .dash-sample-h{display:inline-block;width:18px;height:0;border-top:2.5px dashed #dc2626}
 .dash-sample-v{display:inline-block;width:0;height:14px;border-left:2.5px dashed #2563eb}
 
-/* Network */
-.act-row{display:grid;grid-template-columns:1fr 1.4fr .8fr .7fr .7fr .7fr;gap:4px;margin-bottom:5px;align-items:center}
+/* Network inputs & SVG */
+.act-row{display:grid;grid-template-columns:1.1fr 1.2fr .75fr .7fr .7fr .7fr 34px;gap:4px;margin-bottom:5px;align-items:center}
+.act-head{display:grid;grid-template-columns:1.1fr 1.2fr .75fr .7fr .7fr .7fr 34px;gap:4px;font-size:11px;font-weight:bold;color:var(--primary);margin-bottom:4px;text-align:center}
 .act-row input{padding:6px 4px;border:1px solid var(--border);border-radius:6px;font-size:13px;text-align:center;width:100%}
-.act-head{display:grid;grid-template-columns:1fr 1.4fr .8fr .7fr .7fr .7fr;gap:4px;font-size:11px;font-weight:bold;color:var(--primary);margin-bottom:4px;text-align:center}
+.act-row .del-btn{background:#fee2e2;color:#b91c1c;border:none;border-radius:6px;height:32px;cursor:pointer;font-weight:bold}
+.net-diagram-wrap{overflow-x:auto;background:#fff;border:1px solid var(--border);border-radius:10px;padding:8px;margin:10px 0}
 .critical-row{background:#dcfce7 !important;font-weight:bold}
 .slack-zero{color:#0f5132;font-weight:bold}
-.net-diagram-wrap{overflow-x:auto;background:#fff;border:1px solid var(--border);border-radius:10px;padding:8px;margin:10px 0}
-.node-box{background:#f8fafc;border:1px solid #8a99ad;border-radius:6px;padding:4px 7px;font-size:11px;text-align:center;min-width:64px}
-.node-box.crit{border-color:#dc2626;background:#fee2e2}
-.node-box b{display:block;font-size:12px}
 
 .summary{background:#e8f5e9;border:1px solid #a5d6a7;border-radius:10px;padding:12px;margin:10px 0;font-size:13px}
 .summary.deg{background:#fff3e0;border-color:#ffcc80}
@@ -131,7 +129,7 @@ table.a-table td.assigned.has-v-line::before{display:none}
     <div class="topics">
       <div class="card" onclick="open_('transport')"><h3>🚚 نماذج النقل (Transportation)</h3><p>الركن الشمالي الغربي • أقل تكلفة • فوغل VAM — تقليل التكاليف</p></div>
       <div class="card" onclick="open_('assignment')"><h3>👷 نماذج التخصيص (Assignment — Hungarian)</h3><p>الطريقة المجرية خطوة بخطوة • خطوط التغطية • تقليل / تعظيم</p></div>
-      <div class="card" onclick="open_('network')"><h3>🕸️ تحليل الشبكات (CPM & PERT)</h3><p>المسار الحرج • الأوقات ES/EF/LS/LF • التباين والاحتمالات</p></div>
+      <div class="card" onclick="open_('network')"><h3>🕸️ تحليل الشبكات (CPM & PERT)</h3><p>رسم شبكي AOA • مثلث ومربع الأوقات • خطوط مزدوجة للمسار الحرج</p></div>
       <div class="card dis"><h3>📈 البرمجة الخطية</h3><p>قريباً</p></div>
       <div class="card dis"><h3>🎲 تحليل القرار</h3><p>قريباً</p></div>
       <div class="card dis"><h3>📦 المخزون (EOQ)</h3><p>قريباً</p></div>
@@ -225,7 +223,7 @@ table.a-table td.assigned.has-v-line::before{display:none}
             <option value="pert">PERT — الوقت المتوقع والتباين</option>
           </select>
         </label>
-        <label>تسمية المثال<br><input type="text" id="nExName" placeholder="مثال: سؤال 5 PERT"></label>
+        <label>تسمية المثال<br><input type="text" id="nExName" placeholder="مثال: سؤال 3 CPM"></label>
         <div class="btn-row">
           <button class="s" onclick="nSaveExample()">💾 حفظ المثال</button>
           <button class="o" onclick="nToggleSaved()">📂 الأمثلة المحفوظة (<span id="nSavedCount">0</span>)</button>
@@ -235,8 +233,11 @@ table.a-table td.assigned.has-v-line::before{display:none}
     </div>
 
     <div id="nDataArea">
-      <h3>إدخال الأنشطة (Activity / Predecessors / Time)</h3>
-      <div id="nTableWrap" style="overflow-x:auto">
+      <h3>إدخال الأنشطة</h3>
+      <div style="font-size:12px;color:#555;margin-bottom:8px;line-height:1.5">
+        💡 يمكنك إدخال النشاط بصيغة العقد <b>1-2</b> (مثل Q3 و Q5) وتترك الاعتماديات فارغة، أو بحرف <b>A</b> وتكتب الاعتماديات (مثل Q1, Q2, Q4).
+      </div>
+      <div style="overflow-x:auto">
         <div id="nHead" class="act-head"></div>
         <div id="nActivities"></div>
       </div>
@@ -246,8 +247,8 @@ table.a-table td.assigned.has-v-line::before{display:none}
         <button class="p" onclick="nSolve()">🚀 حل الشبكة</button>
       </div>
       <div id="nTargetWrap" style="display:none;margin-top:8px">
-        <label style="font-size:13px;font-weight:bold">مدة مستهدفة (اختياري لحساب الاحتمال Ts): 
-          <input type="number" id="nTargetTime" placeholder="مثال: 12" style="width:90px;padding:5px;border:1px solid #cfd8e3;border-radius:6px">
+        <label style="font-size:13px;font-weight:bold">مدة مستهدفة Ts (اختياري لحساب الاحتمال): 
+          <input type="number" id="nTargetTime" placeholder="مثال: 12" style="width:95px;padding:6px;border:1px solid #cfd8e3;border-radius:6px">
         </label>
       </div>
     </div>
@@ -273,6 +274,11 @@ function rowLabel(i){
   let s = ''; i++;
   while(i > 0){ let r = (i - 1) % 26; s = String.fromCharCode(65 + r) + s; i = Math.floor((i - 1) / 26); }
   return s;
+}
+function toEnDigits(str){
+  return String(str)
+    .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+    .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
 }
 
 /* ================= 1) TRANSPORTATION MODULE ================= */
@@ -560,7 +566,7 @@ function tExportPDF(){
   window.print();
 }
 
-/* ================= 2) ASSIGNMENT MODULE (HUNGARIAN) ================= */
+/* ================= 2) ASSIGNMENT MODULE ================= */
 const A_STORAGE_KEY = 'qsb_assignment_examples_v1';
 let aLastSolvedData = null;
 
@@ -862,8 +868,8 @@ function aExportPDF(){
   window.print();
 }
 
-/* ================= 3) NETWORK MODULE (CPM & PERT) ================= */
-const N_STORAGE_KEY = 'qsb_network_examples_v1';
+/* ================= 3) NETWORK MODULE (CPM & PERT) - AOA ================= */
+const N_STORAGE_KEY = 'qsb_network_examples_v2';
 let nLastSolvedData = null;
 
 function nGetMethod(){ return document.getElementById('nMethod').value || 'cpm'; }
@@ -872,16 +878,17 @@ function nOnMethodChange(){
   document.getElementById('nTargetWrap').style.display = isPert ? 'block' : 'none';
   nRenderHead();
   document.querySelectorAll('#nActivities .act-row').forEach(row => {
-    row.querySelector('.cpm-field').style.display = isPert ? 'none' : 'block';
-    row.querySelectorAll('.pert-field').forEach(el => el.style.display = isPert ? 'block' : 'none');
+    const durInp = row.querySelector('.n-dur');
+    row.querySelectorAll('.pert-inp').forEach(el => el.style.display = isPert ? 'block' : 'none');
+    if(durInp) durInp.style.display = isPert ? 'none' : 'block';
   });
   nClearResult();
 }
 function nRenderHead(){
   const isPert = nGetMethod() === 'pert';
   document.getElementById('nHead').innerHTML = isPert
-    ? `<div>النشاط</div><div>الاعتماديات</div><div>To</div><div>Tm</div><div>Tp</div><div></div>`
-    : `<div>النشاط</div><div>الاعتماديات</div><div>المدة</div><div></div><div></div><div></div>`;
+    ? `<div>النشاط (1-2 أو A)</div><div>الاعتماديات (اختياري)</div><div>To</div><div>Tm</div><div>Tp</div><div></div><div></div>`
+    : `<div>النشاط (1-2 أو A)</div><div>الاعتماديات (اختياري)</div><div>المدة</div><div></div><div></div><div></div><div></div>`;
 }
 function nAddActivity(name='', preds='', dur='', to='', tm='', tp=''){
   const isPert = nGetMethod() === 'pert';
@@ -889,12 +896,13 @@ function nAddActivity(name='', preds='', dur='', to='', tm='', tp=''){
   const div = document.createElement('div');
   div.className = 'act-row';
   div.innerHTML = `
-    <input type="text" class="n-name" placeholder="A" value="${name}">
-    <input type="text" class="n-preds" placeholder="مثال: A,B" value="${preds}">
-    <input type="number" class="n-dur cpm-field" placeholder="مدة" value="${dur}" style="display:${isPert?'none':'block'}">
-    <input type="number" class="n-to pert-field" placeholder="To" value="${to}" style="display:${isPert?'block':'none'}">
-    <input type="number" class="n-tm pert-field" placeholder="Tm" value="${tm}" style="display:${isPert?'block':'none'}">
-    <input type="number" class="n-tp pert-field" placeholder="Tp" value="${tp}" style="display:${isPert?'block':'none'}">
+    <input type="text" class="n-name" placeholder="1-2 أو A" value="${name}">
+    <input type="text" class="n-preds" placeholder="A,B (إذا حرف)" value="${preds}">
+    <input type="number" class="n-dur" placeholder="مدة" value="${dur}" style="display:${isPert?'none':'block'}">
+    <input type="number" class="n-to pert-inp" placeholder="To" value="${to}" style="display:${isPert?'block':'none'}">
+    <input type="number" class="n-tm pert-inp" placeholder="Tm" value="${tm}" style="display:${isPert?'block':'none'}">
+    <input type="number" class="n-tp pert-inp" placeholder="Tp" value="${tp}" style="display:${isPert?'block':'none'}">
+    <button type="button" class="del-btn" onclick="this.parentElement.remove(); nClearResult();">✕</button>
   `;
   container.appendChild(div);
 }
@@ -911,289 +919,69 @@ function nClearResult(){
 function nReadActivities(){
   const rows = document.querySelectorAll('#nActivities .act-row');
   const acts = [];
-  rows.forEach(row => {
-    const name = row.querySelector('.n-name').value.trim();
-    if(!name) return;
-    const preds = row.querySelector('.n-preds').value.split(',').map(s=>s.trim()).filter(Boolean);
-    const dur = parseFloat(row.querySelector('.n-dur').value) || 0;
-    const to = parseFloat(row.querySelector('.n-to').value) || 0;
-    const tm = parseFloat(row.querySelector('.n-tm').value) || 0;
-    const tp = parseFloat(row.querySelector('.n-tp').value) || 0;
-    acts.push({ name, preds, dur, to, tm, tp });
+  rows.forEach((row, idx) => {
+    const rawName = toEnDigits(row.querySelector('.n-name').value.trim());
+    if(!rawName) return;
+    const predsRaw = toEnDigits(row.querySelector('.n-preds').value.trim());
+    const preds = predsRaw ? predsRaw.split(',').map(s=>s.trim()).filter(Boolean) : [];
+    const durVal = parseFloat(toEnDigits(row.querySelector('.n-dur').value));
+    const toVal = parseFloat(toEnDigits(row.querySelector('.n-to').value));
+    const tmVal = parseFloat(toEnDigits(row.querySelector('.n-tm').value));
+    const tpVal = parseFloat(toEnDigits(row.querySelector('.n-tp').value));
+    acts.push({
+      name: rawName,
+      preds,
+      dur: isNaN(durVal) ? 0 : durVal,
+      to: isNaN(toVal) ? 0 : toVal,
+      tm: isNaN(tmVal) ? 0 : tmVal,
+      tp: isNaN(tpVal) ? 0 : tpVal
+    });
   });
   return acts;
 }
 
-function nSolveCore(acts, isPert){
-  const map = {};
-  acts.forEach(a => {
-    const d = isPert ? (a.to + 4*a.tm + a.tp)/6 : a.dur;
-    const v = isPert ? Math.pow((a.tp - a.to)/6, 2) : 0;
-    map[a.name] = { ...a, mu: d, var: v, es: 0, ef: 0, ls: 0, lf: 0, slack: 0 };
-  });
-  const names = Object.keys(map);
-  // Topological sort
-  const order = [], visited = {};
-  function visit(n){
-    if(visited[n]) return;
-    visited[n] = true;
-    map[n].preds.forEach(p => { if(map[p]) visit(p); });
-    order.push(n);
-  }
-  names.forEach(n => visit(n));
+/* Build AOA Graph from Activities */
+function nBuildAOAGraph(acts){
+  const parsePair = (name) => {
+    const m = name.replace(/[_–—−]/g,'-').match(/^(\d+)\s*-\s*(\d+)$/);
+    if(!m) return null;
+    let a = parseInt(m[1],10), b = parseInt(m[2],10);
+    return { from: Math.min(a,b), to: Math.max(a,b) };
+  };
 
-  // Forward pass
-  order.forEach(n => {
-    const a = map[n];
-    let es = 0;
-    a.preds.forEach(p => { if(map[p]) es = Math.max(es, map[p].ef); });
-    a.es = es;
-    a.ef = es + a.mu;
-  });
+  const allPairs = acts.length > 0 && acts.every(a => parsePair(a.name) !== null);
 
-  let projDur = 0;
-  names.forEach(n => projDur = Math.max(projDur, map[n].ef));
+  let edges = []; // {from, to, actName, dur, mu, varVal, isDummy}
+  let nodesSet = new Set();
 
-  // Backward pass
-  [...order].reverse().forEach(n => {
-    const a = map[n];
-    let lf = projDur;
-    names.forEach(m => { if(map[m].preds.includes(n)) lf = Math.min(lf, map[m].ls); });
-    a.lf = lf;
-    a.ls = lf - a.mu;
-    a.slack = a.ls - a.es;
-  });
+  // Duration/Mu calculation helper
+  const getDur = (a, isPert) => isPert ? (a.to + 4*a.tm + a.tp)/6 : a.dur;
+  const getVar = (a, isPert) => isPert ? Math.pow((a.tp - a.to)/6, 2) : 0;
 
-  // Critical activities
-  const critical = names.filter(n => Math.abs(map[n].slack) < 1e-6);
-
-  // Find all critical paths (backtracking)
-  const critPaths = [];
-  const endNodes = critical.filter(n => !critical.some(m => map[m].preds.includes(n)));
-  function findPaths(node, path){
-    const cur = [...path, node];
-    const preds = map[node].preds.filter(p => map[p] && critical.includes(p) && map[p].ef === map[node].es);
-    if(preds.length === 0){ critPaths.push(cur.reverse()); return; }
-    preds.forEach(p => findPaths(p, cur));
-  }
-  endNodes.forEach(end => findPaths(end, []));
-
-  let totalVar = 0;
-  if(isPert) critical.forEach(n => totalVar += map[n].var);
-
-  // Layered positions for SVG diagram
-  const level = {};
-  order.forEach(n => {
-    let lv = 0;
-    map[n].preds.forEach(p => { if(map[p] && level[p] !== undefined) lv = Math.max(lv, level[p] + 1); });
-    level[n] = lv;
-  });
-  const maxLv = Math.max(0, ...Object.values(level));
-  const cols = Array.from({length:maxLv+1}, ()=>[]);
-  order.forEach(n => cols[level[n]].push(n));
-
-  return { map, order, projDur, critical, critPaths, totalVar, stdDev: Math.sqrt(totalVar), cols, level };
-}
-
-function nRenderNetworkSVG(res, isPert){
-  const { cols, map, critical } = res;
-  const nodeW = 86, nodeH = 54, gapX = 55, gapY = 18;
-  const colWidths = cols.map(c => Math.max(nodeW, c.length * nodeH + (c.length-1)*gapY));
-  const totalH = Math.max(...colWidths, nodeH) + 40;
-  const totalW = cols.length * (nodeW + gapX) + 40;
-  const pos = {};
-  cols.forEach((c, ci) => {
-    const x = 20 + ci * (nodeW + gapX);
-    const totalColH = c.length * nodeH + (c.length-1)*gapY;
-    const startY = (totalH - totalColH)/2;
-    c.forEach((name, ri) => {
-      pos[name] = { x, y: startY + ri*(nodeH+gapY) };
+  if(allPairs){
+    // Direct AOA mode
+    const isPert = nGetMethod() === 'pert';
+    acts.forEach(a => {
+      const p = parsePair(a.name);
+      const d = getDur(a, isPert);
+      const v = getVar(a, isPert);
+      edges.push({
+        from: p.from, to: p.to,
+        actName: a.name,
+        label: isPert ? a.name : (a.name.match(/\d/) ? `${p.from}-${p.to}` : a.name),
+        showLabel: isPert ? `${p.from}-${p.to} (${d.toFixed(1)})` : `${d}`,
+        dur: d, varVal: v, isDummy: (d === 0 && a.dur === 0),
+        rawAct: a
+      });
+      nodesSet.add(p.from); nodesSet.add(p.to);
     });
-  });
+  } else {
+    // Letter mode with predecessors -> build AOA with dummies
+    const isPert = nGetMethod() === 'pert';
+    const map = {};
+    acts.forEach(a => map[a.name] = a);
 
-  let edgesSvg = '';
-  res.order.forEach(n => {
-    const to = pos[n];
-    map[n].preds.forEach(p => {
-      if(!map[p] || !to || !pos[p]) return;
-      const from = pos[p];
-      const x1 = from.x + nodeW, y1 = from.y + nodeH/2;
-      const x2 = to.x, y2 = to.y + nodeH/2;
-      const isCritEdge = critical.includes(n) && critical.includes(p) && Math.abs(map[p].ef - map[n].es) < 1e-6;
-      const label = isPert ? map[n].mu.toFixed(1) : map[n].dur;
-      edgesSvg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${isCritEdge?'#dc2626':'#64748b'}" stroke-width="${isCritEdge?2.5:1.5}" ${isCritEdge?'marker-end="url(#arrowRed)"':'marker-end="url(#arrow)"'}/>`;
-      edgesSvg += `<text x="${(x1+x2)/2}" y="${(y1+y2)/2 - 5}" font-size="10" fill="#1e3a5f" text-anchor="middle" font-weight="bold">${map[n].name}(${label})</text>`;
-    });
-  });
-
-  let nodesSvg = '';
-  res.order.forEach(n => {
-    const p = pos[n], a = map[n];
-    const isCrit = critical.includes(n);
-    nodesSvg += `<g>
-      <rect x="${p.x}" y="${p.y}" width="${nodeW}" height="${nodeH}" rx="10" fill="${isCrit?'#fee2e2':'#f8fafc'}" stroke="${isCrit?'#dc2626':'#475569'}" stroke-width="${isCrit?2:1.2}"/>
-      <text x="${p.x + nodeW/2}" y="${p.y + 18}" font-size="13" font-weight="bold" text-anchor="middle" fill="#1e3a5f">${a.name}</text>
-      <text x="${p.x + nodeW/2}" y="${p.y + 34}" font-size="10" text-anchor="middle" fill="#334155">ES:${a.es} EF:${a.ef}</text>
-      <text x="${p.x + nodeW/2}" y="${p.y + 47}" font-size="10" text-anchor="middle" fill="#475569">LS:${a.ls} LF:${a.lf}</text>
-    </g>`;
-  });
-
-  return `<div class="net-diagram-wrap">
-    <svg width="${totalW}" height="${totalH}" viewBox="0 0 ${totalW} ${totalH}" style="direction:ltr">
-      <defs>
-        <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#64748b"/></marker>
-        <marker id="arrowRed" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#dc2626"/></marker>
-      </defs>
-      ${edgesSvg}
-      ${nodesSvg}
-    </svg>
-  </div>`;
-}
-
-function nSolve(){
-  const acts = nReadActivities();
-  if(!acts.length){ alert('أضف أنشطة أولاً'); return; }
-  const isPert = nGetMethod() === 'pert';
-  const res = nSolveCore(acts, isPert);
-
-  let probHtml = '';
-  if(isPert){
-    const tsInput = document.getElementById('nTargetTime').value.trim();
-    if(tsInput){
-      const ts = parseFloat(tsInput);
-      const z = res.stdDev > 0 ? (ts - res.projDur) / res.stdDev : 0;
-      const p = 0.5 * (1 + erf(z / Math.SQRT2));
-      probHtml = `<br><strong>لمدة مستهدفة Ts = ${ts}: Z = ${z.toFixed(2)}، الاحتمال ≈ ${(p*100).toFixed(2)}%</strong>`;
-    }
-  }
-
-  let h = `<div class="method-box">
-    <div class="method-title"><span>${isPert?'PERT — الوقت المتوقع والتباين':'CPM — المسار الحرج'}</span></div>
-    <div class="summary best">
-      <strong>${isPert?'الوقت الكلي المتوقع E(T)':'مدة المشروع الكلية (Time)'}: ${res.projDur.toFixed(2)}</strong>
-      ${isPert ? `<br><strong>التباين الكلي V(T) = ${res.totalVar.toFixed(2)} | الانحراف المعياري σ = ${res.stdDev.toFixed(2)}</strong>${probHtml}` : ''}
-      <br><strong>المسار الحرج: ${res.critPaths.map(p=>p.join(' → ')).join('  |  ')}</strong>
-    </div>
-    <h3>الرسم الشبكي (Network Diagram):</h3>
-    ${nRenderNetworkSVG(res, isPert)}
-    <h3>جدول حسابات الأنشطة:</h3>
-    <div class="table-wrap"><table class="t-table"><thead><tr>
-      <th>النشاط</th><th>الاعتماديات</th>${isPert?'<th>To</th><th>Tm</th><th>Tp</th><th>μ (المدة)</th><th>σ²</th>':'<th>المدة</th>'}
-      <th>ES</th><th>EF</th><th>LS</th><th>LF</th><th>Slack</th><th>حرج؟</th>
-    </tr></thead><tbody>`;
-  res.order.forEach(n => {
-    const a = res.map[n];
-    const isCrit = res.critical.includes(n);
-    h += `<tr class="${isCrit?'critical-row':''}"><td>${a.name}</td><td>${a.preds.join(',')||'—'}</td>`;
-    if(isPert) h += `<td>${a.to}</td><td>${a.tm}</td><td>${a.tp}</td><td>${a.mu.toFixed(2)}</td><td>${a.var.toFixed(2)}</td>`;
-    else h += `<td>${a.dur}</td>`;
-    h += `<td>${a.es}</td><td>${a.ef}</td><td>${a.ls}</td><td>${a.lf}</td><td class="${isCrit?'slack-zero':''}">${a.slack}</td><td>${isCrit?'✅':'—'}</td></tr>`;
-  });
-  h += `</tbody></table></div>`;
-
-  h += `<h3>خطوات الحل:</h3>
-    <div class="step-card"><div class="step-head">1) المسار الأمامي (Forward Pass)</div><div class="step-desc">نحسب ES (أبكر بدء) و EF (أبكر انتهاء) من البداية للنهاية: ES = أكبر EF للاعتماديات، EF = ES + المدة.</div></div>
-    <div class="step-card"><div class="step-head">2) المسار الخلفي (Backward Pass)</div><div class="step-desc">نحسب LF و LS من النهاية للبداية: LF = أصغر LS للأنشطة اللاحقة، LS = LF - المدة.</div></div>
-    <div class="step-card"><div class="step-head">3) السماح (Slack/Float) والمسار الحرج</div><div class="step-desc">Slack = LS - ES. الأنشطة ذات Slack = 0 هي الحرجة، ومسارها هو المسار الحرج.</div></div>`;
-  if(isPert){
-    h += `<div class="step-card"><div class="step-head">4) حسابات PERT</div><div class="step-desc">μ = (To + 4Tm + Tp)/6 ، σ² = ((Tp - To)/6)². التباين الكلي = مجموع تباينات الأنشطة الحرجة، والانحراف σ = √V(T).</div></div>`;
-  }
-  h += `</div>`;
-
-  nLastSolvedData = { acts, res, isPert };
-  document.getElementById('nResult').innerHTML = h;
-  document.getElementById('nPdfRow').style.display = 'block';
-  document.getElementById('nResult').scrollIntoView({behavior:'smooth', block:'start'});
-}
-
-/* Abramowitz-Stegun erf approximation */
-function erf(x){
-  const sign = x < 0 ? -1 : 1; x = Math.abs(x);
-  const a1=0.254829592, a2=-0.284496736, a3=1.421413741, a4=-1.453152027, a5=1.061405429, p=0.3275911;
-  const t = 1/(1+p*x);
-  const y = 1 - (((((a5*t + a4)*t) + a3)*t + a2)*t + a1)*t*Math.exp(-x*x);
-  return sign*y;
-}
-
-function nLoadSaved(){ try{ return JSON.parse(localStorage.getItem(N_STORAGE_KEY)||'[]'); }catch(e){ return []; } }
-function nStoreSaved(a){ try{ localStorage.setItem(N_STORAGE_KEY, JSON.stringify(a)); }catch(e){} }
-function nUpdateSavedCount(){ document.getElementById('nSavedCount').textContent = nLoadSaved().length; }
-function nSaveExample(){
-  const acts = nReadActivities();
-  if(!acts.length){ alert('أضف أنشطة أولاً'); return; }
-  let name = document.getElementById('nExName').value.trim() || ('مثال شبكات ' + new Date().toLocaleString('ar-IQ'));
-  const list = nLoadSaved();
-  list.unshift({ id:'n_'+Date.now()+'_'+Math.floor(Math.random()*9999), name, method:nGetMethod(), acts, savedAt:Date.now() });
-  if(list.length > 60) list.length = 60;
-  nStoreSaved(list); nUpdateSavedCount();
-  alert('✅ تم حفظ المثال: ' + name);
-  if(document.getElementById('nSavedList').style.display !== 'none') nRenderSaved();
-}
-function nToggleSaved(){
-  const el = document.getElementById('nSavedList');
-  if(el.style.display === 'none' || !el.style.display){ el.style.display='grid'; nRenderSaved(); }
-  else el.style.display='none';
-}
-function nRenderSaved(){
-  const el = document.getElementById('nSavedList'), list = nLoadSaved();
-  if(!list.length){ el.innerHTML = '<div style="color:#666;font-size:13px;padding:6px">لا توجد أمثلة محفوظة.</div>'; return; }
-  el.innerHTML = list.map(it => `<div class="saved-item"><div style="min-width:0"><b>${escapeHtml(it.name)}</b><br><small>${it.method.toUpperCase()} • ${it.acts.length} أنشطة — ${new Date(it.savedAt).toLocaleString('ar-IQ')}</small></div><div class="actions"><button class="o" onclick="nLoadSavedExample('${it.id}')">تحميل</button><button class="o danger" onclick="nDeleteSavedExample('${it.id}')">حذف</button></div></div>`).join('');
-}
-function nLoadSavedExample(id){
-  const it = nLoadSaved().find(x=>x.id===id); if(!it) return;
-  document.getElementById('nMethod').value = it.method;
-  document.getElementById('nExName').value = it.name;
-  nRenderHead();
-  document.getElementById('nActivities').innerHTML = '';
-  it.acts.forEach(a => nAddActivity(a.name, a.preds.join(','), a.dur, a.to, a.tm, a.tp));
-  document.getElementById('nSavedList').style.display = 'none';
-  nOnMethodChange();
-  nSolve();
-}
-function nDeleteSavedExample(id){
-  if(!confirm('حذف هذا المثال؟')) return;
-  nStoreSaved(nLoadSaved().filter(x=>x.id!==id));
-  nUpdateSavedCount(); nRenderSaved();
-}
-function nExportPDF(){
-  if(!nLastSolvedData) return;
-  const { acts, res, isPert } = nLastSolvedData;
-  let printHTML = `
-    <div style="text-align:center;margin-bottom:14px">
-      <h1 style="margin:0;color:#1e3a5f;font-size:20px">Questions on Network Analysis</h1>
-      <h2 style="margin:6px 0;color:#444;font-size:16px">${isPert?'PERT Method':'CPM (Critical Path Method)'}</h2>
-    </div>
-    <h3>أولاً: السؤال والمعطيات</h3>
-    <table class="t-table"><thead><tr><th>Activity</th><th>Predecessors</th>${isPert?'<th>To</th><th>Tm</th><th>Tp</th>':'<th>Duration</th>'}</tr></thead>
-    <tbody>${acts.map(a=>`<tr><td>${a.name}</td><td>${a.preds.join(',')||'---'}</td>${isPert?`<td>${a.to}</td><td>${a.tm}</td><td>${a.tp}</td>`:`<td>${a.dur}</td>`}</tr>`).join('')}</tbody></table>
-    <div class="page-break"></div>
-  `;
-  printHTML += `<h2 style="color:#1e3a5f;border-bottom:2px solid #1e3a5f">ثانياً: الحل التفصيلي</h2>
-    <div class="method-box"><div class="summary best">
-      <strong>${isPert?'E(T)':'Project Time'} = ${res.projDur.toFixed(2)}</strong>
-      ${isPert?`<br><strong>V(T) = ${res.totalVar.toFixed(2)} | σ = ${res.stdDev.toFixed(2)}</strong>`:''}
-      <br><strong>Critical Path: ${res.critPaths.map(p=>p.join(' - ')).join(' | ')}</strong>
-    </div>
-    ${nRenderNetworkSVG(res, isPert)}
-    <table class="t-table"><thead><tr><th>Activity</th><th>Pred.</th>${isPert?'<th>μ</th><th>σ²</th>':'<th>Duration</th>'}<th>ES</th><th>EF</th><th>LS</th><th>LF</th><th>Slack</th><th>Critical</th></tr></thead>
-    <tbody>${res.order.map(n=>{const a=res.map[n],c=res.critical.includes(n);return `<tr class="${c?'critical-row':''}"><td>${a.name}</td><td>${a.preds.join(',')||'—'}</td>${isPert?`<td>${a.mu.toFixed(2)}</td><td>${a.var.toFixed(2)}</td>`:`<td>${a.dur}</td>`}<td>${a.es}</td><td>${a.ef}</td><td>${a.ls}</td><td>${a.lf}</td><td>${a.slack}</td><td>${c?'Yes':'No'}</td></tr>`;}).join('')}</tbody></table></div>`;
-  document.getElementById('printArea').innerHTML = printHTML;
-  window.print();
-}
-
-/* ================= INIT ================= */
-(function initAll(){
-  tOnDimChange(); tUpdateSavedCount();
-  aOnDimChange(); aUpdateSavedCount(); aUpdateTitle();
-  nOnMethodChange(); nUpdateSavedCount();
-  // مثال جاهز افتراضي لشاشة الشبكات لتسهيل التجربة (يمكن مسحه)
-  nAddActivity('1-2', '', '', 1, 1, 7);
-  nAddActivity('1-3', '', '', 2, 3, 10);
-  nAddActivity('2-4', '1-2', '', 1, 1, 7);
-  nAddActivity('2-5', '1-2', '', 1, 3, 11);
-  nAddActivity('3-4', '1-3', '', 2, 5, 8);
-  nAddActivity('4-5', '2-4,3-4', '', 1, 1, 7);
-})();
-</script>
-</body>
-</html>
+    // Topological sort of activities
+    const order = [], vis = {};
+    function visit(name){
+      if(
