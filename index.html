@@ -397,4 +397,215 @@ function nBuildGraph(acts,isPert){
   }else{
     const map={};acts.forEach(a=>map[a.name]=a);
     const nameSet=new Set(Object.keys(map));
-    let nextNode=1;const endNode={},created
+    let nextNode=1;const endNode={},created=[];
+    const order=[],vis={};
+    function visit(n){if(vis[n])return;vis[n]=true;(map[n]?.preds||[]).forEach(p=>{if(map[p])visit(p);});order.push(n);}
+    acts.forEach(a=>visit(a.name));
+    order.forEach(name=>{
+      const a=map[name],d=getD(a);
+      const preds=a.rpreds||[];
+      let start;
+      if(preds.length===0)start=1;
+      else if(preds.length===1)start=endNode[preds[0]];
+      else{
+        const ends=[...new Set(preds.map(p=>endNode[p]))];
+        if(ends.length===1)start=ends[0];
+        else{
+          start=++nextNode;
+          ends.forEach(en=>{
+            if(!created.some(e=>e.u===en&&e.v===start&&e.dummy))
+              created.push({u:en,v:start,name:'',d:0,varVal:0,dummy:true,durRaw:0});
+          });
+        }
+      }
+      const end=++nextNode;endNode[name]=end;
+      const isDummy=isPert?(a.to===0&&a.tm===0&&a.tp===0):(a.dur===0);
+      created.push({u:start,v:end,name:a.name,d,varVal:getV(a),dummy:isDummy,durRaw:a.dur,rawAct:a});
+    });
+    const sinks=[...new Set(Object.values(endNode))];
+    const usedAsSource=new Set(created.map(e=>e.u));
+    const terminal=sinks.filter(n=>!usedAsSource.has(n));
+    if(terminal.length>1){
+      const fin=++nextNode;
+      terminal.forEach(t=>created.push({u:t,v:fin,name:'',d:0,varVal:0,dummy:true,durRaw:0}));
+    }
+    nodes=Array.from({length:nextNode},(_,i)=>i+1);
+    edges=created;
+  }
+  return{nodes,edges,allPairs};
+}
+function nSolveCore(acts,isPert){
+  const{nodes,edges}=nBuildGraph(acts,isPert);
+  const N=nodes.length,idToIdx={};nodes.forEach((id,i)=>idToIdx[id]=i);
+  const adj=Array.from({length:N},()=>[]),indeg=Array(N).fill(0);
+  edges.forEach(e=>{const ui=idToIdx[e.u],vi=idToIdx[e.v];if(ui===undefined||vi===undefined)return;adj[ui].push(e);indeg[vi]++;});
+  const q=[];for(let i=0;i<N;i++)if(indeg[i]===0)q.push(i);
+  const ord=[];
+  while(q.length){
+    q.sort((a,b)=>nodes[a]-nodes[b]);
+    const u=q.shift();ord.push(u);
+    adj[u].forEach(e=>{const vi=idToIdx[e.v];if(--indeg[vi]===0)q.push(vi);});
+  }
+  if(ord.length<N)throw new Error('توجد دورة في الاعتماديات');
+  const E=Array(N).fill(0);
+  ord.forEach(u=>{adj[u].forEach(e=>{const vi=idToIdx[e.v];E[vi]=Math.max(E[vi],E[u]+e.d);});});
+  const T=Math.max(...E,0);
+  const L=Array(N).fill(T);
+  for(let k=ord.length-1;k>=0;k--){
+    const u=ord[k];
+    if(adj[u].length===0){L[u]=T;continue;}
+    let mn=Infinity;adj[u].forEach(e=>{const vi=idToIdx[e.v];mn=Math.min(mn,L[vi]-e.d);});
+    L[u]=mn;
+  }
+  edges.forEach(e=>{
+    const ui=idToIdx[e.u],vi=idToIdx[e.v];
+    e.ES=E[ui];e.EF=E[ui]+e.d;e.LF=L[vi];e.LS=L[vi]-e.d;e.slack=e.LS-e.ES;e.critical=Math.abs(e.slack)<1e-6;
+  });
+  const startIdx=[];for(let i=0;i<N;i++)if(!edges.some(e=>idToIdx[e.v]===i))startIdx.push(i);
+  const critPaths=[];
+  function dfs(u,path){
+    const outs=adj[u].filter(e=>e.critical);
+    if(outs.length===0){if(path.length)critPaths.push([...path]);return;}
+    outs.forEach(e=>{path.push(e);dfs(idToIdx[e.v],path);path.pop();});
+  }
+  startIdx.forEach(s=>dfs(s,[]));
+  // dedup paths by node sequence
+  const seen=new Set(),uniq=[];
+  critPaths.forEach(p=>{
+    const key=p.map(e=>`${e.u}-${e.v}`).join('>');
+    if(!seen.has(key)){seen.add(key);uniq.push(p);}
+  });
+  let totalVar=0;
+  if(isPert&&uniq.length){
+    uniq.forEach(p=>{let v=0;p.forEach(e=>v+=e.varVal||0);if(v>totalVar)totalVar=v;});
+  }
+  // levels for drawing left->right
+  const lvl=Array(N).fill(0);
+  ord.forEach(u=>{adj[u].forEach(e=>{const vi=idToIdx[e.v];lvl[vi]=Math.max(lvl[vi],lvl[u]+1);});});
+  return{nodes,edges,E,L,T,critPaths:uniq,totalVar,stdDev:Math.sqrt(totalVar),ord,lvl,idToIdx};
+}
+function nDrawSVG(res,isPert){
+  const{nodes,edges,E,L,lvl,idToIdx}=res;
+  const maxL=Math.max(0,...lvl);
+  const cols=Array.from({length:maxL+1},()=>[]);
+  nodes.forEach((id,i)=>cols[lvl[i]].push(id));
+  cols.forEach(c=>c.sort((a,b)=>a-b));
+  const nodeR=22,boxW=28,boxH=22,triH=22,gapX=75,gapY=95,padX=45,padY=55;
+  const slotH=2*nodeR+boxH+triH+4+gapY;
+  const colHs=cols.map(c=>Math.max(1,c.length)*slotH-gapY);
+  const H=Math.max(...colHs)+2*padY;
+  const W=padX*2+2*nodeR+maxL*(2*nodeR+gapX);
+  const pos={};
+  cols.forEach((c,ci)=>{
+    const colH=c.length*slotH-gapY;
+    const startY=(H-colH)/2+boxH+triH+4+nodeR;
+    c.forEach((id,ri)=>{
+      pos[id]={x:padX+nodeR+ci*(2*nodeR+gapX),y:startY+ri*slotH};
+    });
+  });
+  const maxW=680,maxH=440;
+  const scale=Math.min(1,maxW/W,maxH/H);
+  const outW=Math.round(W*scale),outH=Math.round(H*scale);
+  let svg=`<svg width="${outW}" height="${outH}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" style="direction:ltr;display:block;margin:0 auto">
+  <defs>
+    <marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1e293b"/></marker>
+    <marker id="arR" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#dc2626"/></marker>
+  </defs>`;
+  edges.forEach(e=>{
+    const p1=pos[e.u],p2=pos[e.v];if(!p1||!p2)return;
+    const dx=p2.x-p1.x,dy=p2.y-p1.y,dist=Math.hypot(dx,dy)||1,ux=dx/dist,uy=dy/dist;
+    const x1=p1.x+ux*nodeR,y1=p1.y+uy*nodeR,x2=p2.x-ux*nodeR,y2=p2.y-uy*nodeR;
+    const crit=e.critical,col=crit?'#dc2626':'#1e293b',dash=e.dummy?'stroke-dasharray="7,5"':'';
+    svg+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${crit?2.5:1.6}" ${dash} marker-end="url(#${crit?'arR':'ar'})"/>`;
+    if(crit){
+      const mx=(x1+x2)/2,my=(y1+y2)/2,px=-uy,py=ux;
+      for(const off of [-3.5,3.5]){
+        const cx=mx+ux*off,cy=my+uy*off;
+        svg+=`<line x1="${cx-px*7}" y1="${cy-py*7}" x2="${cx+px*7}" y2="${cy+py*7}" stroke="#dc2626" stroke-width="2.2"/>`;
+      }
+    }
+    const mx=(x1+x2)/2,my=(y1+y2)/2;
+    const label=e.dummy?'0':(isPert?e.d.toFixed(1):`${e.durRaw!=null?e.durRaw:e.d}`);
+    const lx=mx+ux*16,ly=my+uy*16-6;
+    svg+=`<text x="${lx}" y="${ly}" font-size="12" font-weight="bold" fill="#1e3a5f" text-anchor="middle" style="paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round">${label}</text>`;
+  });
+  nodes.forEach((id,i)=>{
+    const p=pos[id],e=E[i],l=L[i],isCrit=Math.abs(e-l)<1e-6;
+    svg+=`<circle cx="${p.x}" cy="${p.y}" r="${nodeR}" fill="#fff" stroke="${isCrit?'#dc2626':'#1e293b'}" stroke-width="${isCrit?2.4:1.6}"/>
+    <text x="${p.x}" y="${p.y+5}" font-size="14" font-weight="bold" text-anchor="middle" fill="#111">${id}</text>`;
+    const sqX=p.x-boxW/2,sqY=p.y-nodeR-boxH-3;
+    svg+=`<rect x="${sqX}" y="${sqY}" width="${boxW}" height="${boxH}" fill="#fff" stroke="#1e293b" stroke-width="1.4"/>
+    <text x="${p.x}" y="${sqY+16}" font-size="12" font-weight="bold" text-anchor="middle" fill="#111">${e}</text>`;
+    svg+=`<polygon points="${p.x-boxW/2},${sqY} ${p.x+boxW/2},${sqY} ${p.x},${sqY-triH}" fill="#fff" stroke="#1e293b" stroke-width="1.4"/>
+    <text x="${p.x}" y="${sqY-8}" font-size="12" font-weight="bold" text-anchor="middle" fill="#111">${l}</text>`;
+  });
+  svg+='</svg>';
+  return `<div class="net-diagram-wrap">${svg}</div>`;
+}
+function nProb(z){const sign=z<0?-1:1,x=Math.abs(z)/Math.SQRT2,t=1/(1+0.3275911*x),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return 0.5*(1+sign*y);}
+function nSolve(){
+  const acts=nReadActs();if(!acts.length){alert('أضف أنشطة');return;}
+  const isPert=nGetMethod()==='pert';
+  const allPairs=acts.every(a=>a.pair);
+  if(!allPairs){
+    const nameSet=new Set(acts.map(a=>a.name));
+    const bad=[];
+    acts.forEach(a=>{
+      a.rpreds=nResolvePreds(a,nameSet);
+      a.rpreds.forEach(p=>{if(!nameSet.has(p))bad.push(`${a.name}: ${p}`);});
+    });
+    if(bad.length){alert('⚠️ اعتماديات غير معروفة:\n'+bad.join('\n'));return;}
+  }else{
+    acts.forEach(a=>a.rpreds=[]);
+  }
+  let res;
+  try{res=nSolveCore(acts,isPert);}catch(err){alert('⚠️ '+err.message);return;}
+  let prob='';
+  if(isPert){
+    const tsStr=document.getElementById('nTargetTime').value.trim();
+    if(tsStr){
+      const ts=parseFloat(toEnDigits(tsStr)),z=res.stdDev>0?(ts-res.T)/res.stdDev:0;
+      prob=`<br><strong>Ts=${ts} → Z=${z.toFixed(2)}, P≈${(nProb(z)*100).toFixed(2)}%</strong>`;
+    }
+  }
+  const pathNodes=res.critPaths.map(p=>{
+    const seq=[p[0].u];p.forEach(e=>seq.push(e.v));
+    return seq.join('-');
+  });
+  const pathStr=pathNodes.length?pathNodes.map((s,i)=>`C.P.${pathNodes.length>1?i+1:''} = (${s})`).join('  |  '):'—';
+  let h=`<div class="method-box"><div class="method-title"><span>${isPert?'PERT':'CPM'}</span></div>
+  <div class="summary best"><strong>${isPert?'E(T)':'Time'} = ${res.T.toFixed(2)}</strong>${isPert?`<br><strong>V(T)=${res.totalVar.toFixed(2)} | σ=${res.stdDev.toFixed(2)}</strong>${prob}`:''}<br><strong>${pathStr}</strong></div>
+  <h3>الرسم الشبكي (من اليسار إلى اليمين):</h3>${nDrawSVG(res,isPert)}
+  <h3>جدول الأنشطة:</h3><div class="table-wrap"><table class="t-table"><thead><tr><th>Act</th><th>Nodes</th>${isPert?'<th>To</th><th>Tm</th><th>Tp</th><th>μ</th><th>σ²</th>':'<th>Duration</th>'}<th>ES</th><th>EF</th><th>LS</th><th>LF</th><th>Slack</th><th>Crit</th></tr></thead><tbody>`;
+  res.edges.forEach(e=>{
+    const orig=e.rawAct;
+    h+=`<tr class="${e.critical?'critical-row':''}"><td>${e.name||'Dummy'}</td><td>${e.u}-${e.v}</td>`;
+    if(isPert&&orig)h+=`<td>${orig.to}</td><td>${orig.tm}</td><td>${orig.tp}</td><td>${e.d.toFixed(2)}</td><td>${(e.varVal||0).toFixed(2)}</td>`;
+    else h+=`<td>${e.durRaw!=null?e.durRaw:e.d}</td>`;
+    h+=`<td>${e.ES.toFixed(2)}</td><td>${e.EF.toFixed(2)}</td><td>${e.LS.toFixed(2)}</td><td>${e.LF.toFixed(2)}</td><td class="${e.critical?'slack-zero':''}">${e.slack.toFixed(2)}</td><td>${e.critical?'Yes':'No'}</td></tr>`;
+  });
+  h+='</tbody></table></div></div>';
+  nLast={acts,res,isPert};document.getElementById('nResult').innerHTML=h;document.getElementById('nPdfRow').style.display='block';
+}
+function nLoad(){try{return JSON.parse(localStorage.getItem(N_KEY)||'[]');}catch(e){return[];}}function nStore(a){try{localStorage.setItem(N_KEY,JSON.stringify(a));}catch(e){}}function nCount(){document.getElementById('nSavedCount').textContent=nLoad().length;}
+function nSaveExample(){const acts=nReadActs();if(!acts.length){alert('أضف أنشطة');return;}const name=document.getElementById('nExName').value.trim()||('مثال شبكات '+new Date().toLocaleString('ar-IQ'));const list=nLoad();list.unshift({id:'n_'+Date.now()+'_'+Math.floor(Math.random()*9999),name,method:nGetMethod(),acts:acts.map(a=>({name:a.rawName,preds:a.preds,dur:a.dur,to:a.to,tm:a.tm,tp:a.tp})),savedAt:Date.now()});if(list.length>60)list.length=60;nStore(list);nCount();alert('✅ تم حفظ: '+name);if(document.getElementById('nSavedList').style.display!=='none')nRenderSaved();}
+function nToggleSaved(){const el=document.getElementById('nSavedList');if(el.style.display==='none'||!el.style.display){el.style.display='grid';nRenderSaved();}else el.style.display='none';}
+function nRenderSaved(){const el=document.getElementById('nSavedList'),list=nLoad();if(!list.length){el.innerHTML='<div style="color:#666;font-size:13px;padding:6px">لا توجد أمثلة.</div>';return;}el.innerHTML=list.map(it=>`<div class="saved-item"><div><b>${esc(it.name)}</b><br><small>${it.method.toUpperCase()} • ${it.acts.length} نشاط</small></div><div class="actions"><button class="o" onclick="nLoadEx('${it.id}')">تحميل</button><button class="o danger" onclick="nDelEx('${it.id}')">حذف</button></div></div>`).join('');}
+function nLoadEx(id){const it=nLoad().find(x=>x.id===id);if(!it)return;document.getElementById('nMethod').value=it.method;document.getElementById('nExName').value=it.name;nRenderHead();document.getElementById('nActivities').innerHTML='';it.acts.forEach(a=>nAddActivity(a.name,a.preds.join(','),a.dur,a.to,a.tm,a.tp));document.getElementById('nSavedList').style.display='none';nOnMethodChange();nSolve();}
+function nDelEx(id){if(!confirm('حذف؟'))return;nStore(nLoad().filter(x=>x.id!==id));nCount();nRenderSaved();}
+function nExportPDF(){
+  if(!nLast)return;const{acts,res,isPert}=nLast;
+  const pathNodes=res.critPaths.map(p=>{const seq=[p[0].u];p.forEach(e=>seq.push(e.v));return seq.join('-');});
+  const pathStr=pathNodes.length?pathNodes.map((s,i)=>`C.P.${pathNodes.length>1?i+1:''} = (${s})`).join('  |  '):'—';
+  let h=`<div style="text-align:center"><h1>Network Analysis</h1></div><h3>السؤال:</h3><table class="t-table"><thead><tr><th>Activity</th><th>Predecessors</th>${isPert?'<th>To</th><th>Tm</th><th>Tp</th>':'<th>Duration</th>'}</tr></thead><tbody>${acts.map(a=>`<tr><td>${a.name}</td><td>${a.preds.join(',')||'—'}</td>${isPert?`<td>${a.to}</td><td>${a.tm}</td><td>${a.tp}</td>`:`<td>${a.dur}</td>`}</tr>`).join('')}</tbody></table><div class="page-break"></div><h2>الحل:</h2><div class="method-box"><div class="summary best"><strong>${isPert?'E(T)':'Time'} = ${res.T.toFixed(2)}</strong>${isPert?`<br><strong>V(T)=${res.totalVar.toFixed(2)} | σ=${res.stdDev.toFixed(2)}</strong>`:''}<br><strong>${pathStr}</strong></div>${nDrawSVG(res,isPert)}<table class="t-table"><thead><tr><th>Act</th><th>Nodes</th>${isPert?'<th>μ</th><th>σ²</th>':'<th>Duration</th>'}<th>ES</th><th>EF</th><th>LS</th><th>LF</th><th>Slack</th><th>Crit</th></tr></thead><tbody>${res.edges.map(e=>`<tr class="${e.critical?'critical-row':''}"><td>${e.name||'Dummy'}</td><td>${e.u}-${e.v}</td>${isPert?`<td>${e.d.toFixed(2)}</td><td>${(e.varVal||0).toFixed(2)}</td>`:`<td>${e.durRaw!=null?e.durRaw:e.d}</td>`}<td>${e.ES.toFixed(2)}</td><td>${e.EF.toFixed(2)}</td><td>${e.LS.toFixed(2)}</td><td>${e.LF.toFixed(2)}</td><td>${e.slack.toFixed(2)}</td><td>${e.critical?'Yes':'No'}</td></tr>`).join('')}</tbody></table></div>`;
+  document.getElementById('printArea').innerHTML=h;window.print();
+}
+
+window.addEventListener('load',()=>{
+  tOnDimChange();tCount();
+  aOnDimChange();aCount();
+  nRenderHead();nOnMethodChange();nCount();
+});
+</script>
+</body>
+</html>
